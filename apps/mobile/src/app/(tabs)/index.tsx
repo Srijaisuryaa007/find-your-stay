@@ -21,6 +21,7 @@ import { ListingCard } from "@/components/listing-card";
 import { SpringPressable } from "@/components/motion";
 import { ScreenHeader } from "@/components/screen-header";
 import { LocationPin3D } from "@/components/ui/webp-loop-3d";
+import { RoomSkeletonCard } from "@/components/ui/skeleton-card";
 import {
   createSavedSearchApi,
   fetchListingsApi,
@@ -664,42 +665,10 @@ export default function ExploreScreen() {
           }
           ListEmptyComponent={
             isLoading ? (
-              <View style={{ gap: 14 }}>
-                {[0, 1].map((idx) => (
-                  <View
-                    key={idx}
-                    style={[
-                      styles.emptyBox,
-                      {
-                        backgroundColor: c.card,
-                        borderColor: c.borderSoft,
-                        alignItems: "stretch",
-                        padding: 16,
-                      },
-                    ]}
-                  >
-                    <View
-                      style={{ height: 160, borderRadius: 14, backgroundColor: c.secondaryBg }}
-                    />
-                    <View
-                      style={{
-                        height: 18,
-                        width: "55%",
-                        borderRadius: 6,
-                        backgroundColor: c.secondaryBg,
-                        marginTop: 10,
-                      }}
-                    />
-                    <View
-                      style={{
-                        height: 14,
-                        width: "80%",
-                        borderRadius: 6,
-                        backgroundColor: c.secondaryBg,
-                      }}
-                    />
-                  </View>
-                ))}
+              <View style={{ gap: 6 }}>
+                <RoomSkeletonCard />
+                <RoomSkeletonCard />
+                <RoomSkeletonCard />
               </View>
             ) : (
               <View

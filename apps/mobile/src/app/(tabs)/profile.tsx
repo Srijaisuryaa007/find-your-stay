@@ -17,6 +17,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import type { UserRole } from "@stayfinder/validators";
 import { ScreenHeader } from "@/components/screen-header";
 import { appAlert } from "@/components/ui/app-alert";
+import { CountUpText } from "@/components/ui/kinetic";
 import { TicketChatModal } from "@/components/ticket-chat-modal";
 import {
   deleteAccountApi,
@@ -360,9 +361,10 @@ export default function ProfileScreen() {
                     onPress={() => router.push("/(tabs)/owner")}
                     style={styles.metricCell}
                   >
-                    <Text style={[styles.metricValue, { color: c.text }]}>
-                      {ownerListingsCount}
-                    </Text>
+                    <CountUpText
+                      value={ownerListingsCount}
+                      style={[styles.metricValue, { color: c.text }]}
+                    />
                     <Text style={[styles.metricLabel, { color: c.textMuted }]}>Rooms</Text>
                   </Pressable>
 
@@ -372,9 +374,10 @@ export default function ProfileScreen() {
                     onPress={() => router.push("/(tabs)/owner")}
                     style={styles.metricCell}
                   >
-                    <Text style={[styles.metricValue, { color: c.goldDark }]}>
-                      {ownerPendingLeads}
-                    </Text>
+                    <CountUpText
+                      value={ownerPendingLeads}
+                      style={[styles.metricValue, { color: c.goldDark }]}
+                    />
                     <Text style={[styles.metricLabel, { color: c.textMuted }]}>New Leads</Text>
                   </Pressable>
 
@@ -557,7 +560,10 @@ export default function ProfileScreen() {
                     onPress={() => router.push("/(tabs)/saved")}
                     style={styles.metricCell}
                   >
-                    <Text style={[styles.metricValue, { color: c.text }]}>{savedCount}</Text>
+                    <CountUpText
+                      value={savedCount}
+                      style={[styles.metricValue, { color: c.text }]}
+                    />
                     <Text style={[styles.metricLabel, { color: c.textMuted }]}>Saved</Text>
                   </Pressable>
 
@@ -577,9 +583,12 @@ export default function ProfileScreen() {
                     }}
                     style={styles.metricCell}
                   >
-                    <Text style={[styles.metricValue, { color: c.aubergine }]}>
-                      ₹{Math.round(Number(budgetMax || 12000) / 1000)}k
-                    </Text>
+                    <CountUpText
+                      value={Math.round(Number(budgetMax || 12000) / 1000)}
+                      prefix="₹"
+                      suffix="k"
+                      style={[styles.metricValue, { color: c.aubergine }]}
+                    />
                     <Text style={[styles.metricLabel, { color: c.textMuted }]}>Budget</Text>
                   </Pressable>
                 </View>

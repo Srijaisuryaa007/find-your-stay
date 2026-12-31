@@ -5,6 +5,7 @@ import Animated, {
   interpolate,
   useAnimatedStyle,
   useSharedValue,
+  withSequence,
   withSpring,
 } from "react-native-reanimated";
 import { Image } from "expo-image";
@@ -34,6 +35,8 @@ export function ListingCard({ listing }: { listing: SeedListingRecord }) {
   const isSaved = savedIds.includes(listing.id);
   const isCompared = compareIds.includes(listing.id);
   const pressed = useSharedValue(0);
+  const saveScale = useSharedValue(1);
+  const compareScale = useSharedValue(1);
 
   const animatedCardStyle = useAnimatedStyle(() => ({
     transform: [
@@ -44,13 +47,29 @@ export function ListingCard({ listing }: { listing: SeedListingRecord }) {
     ],
   }));
 
+  const saveIconStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: saveScale.value }],
+  }));
+
+  const compareIconStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: compareScale.value }],
+  }));
+
   function handleSave() {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    saveScale.value = withSequence(
+      withSpring(1.34, { damping: 9, stiffness: 420 }),
+      withSpring(1, { damping: 14, stiffness: 280 }),
+    );
     toggleSaved(listing.id);
   }
 
   function handleCompare() {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    compareScale.value = withSequence(
+      withSpring(1.24, { damping: 10, stiffness: 380 }),
+      withSpring(1, { damping: 14, stiffness: 280 }),
+    );
     const res = toggleCompare(listing.id);
     if (!res.ok && res.reason) {
       Alert.alert("Compare Limit", res.reason);
@@ -110,11 +129,13 @@ export function ListingCard({ listing }: { listing: SeedListingRecord }) {
               hitSlop={6}
               style={styles.actionCircle}
             >
-              <Ionicons
-                name={isCompared ? "git-compare" : "git-compare-outline"}
-                size={16}
-                color={isCompared ? c.goldDark : "#141413"}
-              />
+              <Animated.View style={compareIconStyle}>
+                <Ionicons
+                  name={isCompared ? "git-compare" : "git-compare-outline"}
+                  size={16}
+                  color={isCompared ? c.goldDark : "#141413"}
+                />
+              </Animated.View>
             </Pressable>
             <Pressable
               onPress={handleSave}
@@ -122,11 +143,13 @@ export function ListingCard({ listing }: { listing: SeedListingRecord }) {
               hitSlop={6}
               style={styles.actionCircle}
             >
-              <Ionicons
-                name={isSaved ? "bookmark" : "bookmark-outline"}
-                size={16}
-                color={isSaved ? c.aubergine : "#141413"}
-              />
+              <Animated.View style={saveIconStyle}>
+                <Ionicons
+                  name={isSaved ? "bookmark" : "bookmark-outline"}
+                  size={16}
+                  color={isSaved ? c.aubergine : "#141413"}
+                />
+              </Animated.View>
             </Pressable>
           </View>
         </View>

@@ -13,7 +13,10 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import Animated, {
+  Extrapolation,
+  interpolate,
   useAnimatedScrollHandler,
+  useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -59,11 +62,17 @@ export default function ListingDetailScreen() {
 
   const [visitOpen, setVisitOpen] = useState(false);
   const heroScrollY = useSharedValue(0);
+  const scrollProgress = useSharedValue(0);
   const onHeroScroll = useAnimatedScrollHandler({
     onScroll: (e) => {
       heroScrollY.value = e.contentOffset.y;
+      const max = Math.max(1, e.contentSize.height - e.layoutMeasurement.height);
+      scrollProgress.value = Math.min(1, Math.max(0, e.contentOffset.y / max));
     },
   });
+  const progressBarStyle = useAnimatedStyle(() => ({
+    width: `${interpolate(scrollProgress.value, [0, 1], [0, 100], Extrapolation.CLAMP)}%`,
+  }));
   const [visitStep, setVisitStep] = useState<1 | 2>(1);
   const [selectedDateIdx, setSelectedDateIdx] = useState(1);
   const [selectedSlot, setSelectedSlot] = useState("5:00 PM");
@@ -302,6 +311,22 @@ export default function ListingDetailScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: c.bg }]}>
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 3,
+          backgroundColor: "transparent",
+          zIndex: 30,
+        }}
+      >
+        <Animated.View
+          style={[{ height: "100%", backgroundColor: c.gold }, progressBarStyle]}
+        />
+      </View>
       <Animated.ScrollView
         onScroll={onHeroScroll}
         scrollEventThrottle={16}

@@ -256,3 +256,47 @@ const styles = StyleSheet.create({
 });
 
 export { FONT_FAMILY };
+
+/**
+ * React Bits `CountUp`-inspired animated numeric odometer for KPI stats.
+ */
+export function CountUpText({
+  value,
+  prefix = "",
+  suffix = "",
+  durationMs = 520,
+  style,
+}: {
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  durationMs?: number;
+  style?: StyleProp<TextStyle>;
+}) {
+  const [display, setDisplay] = React.useState(0);
+
+  useEffect(() => {
+    const start = Date.now();
+    const target = Math.max(0, Math.round(value));
+    if (target === 0) {
+      setDisplay(0);
+      return;
+    }
+    const id = setInterval(() => {
+      const elapsed = Date.now() - start;
+      const t = Math.min(1, elapsed / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(Math.round(target * eased));
+      if (t >= 1) clearInterval(id);
+    }, 16);
+    return () => clearInterval(id);
+  }, [value, durationMs]);
+
+  return (
+    <Text style={style}>
+      {prefix}
+      {display.toLocaleString("en-IN")}
+      {suffix}
+    </Text>
+  );
+}
