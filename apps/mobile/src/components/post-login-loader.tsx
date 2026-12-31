@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
   FadeIn,
   FadeInDown,
-  interpolate,
+  FadeOut,
   useAnimatedStyle,
   useSharedValue,
-  withRepeat,
+  withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { StayFinderLogoAssemble } from "@/components/stayfinder-logo-assemble";
-import { PulseDot } from "@/components/ui/kinetic";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import Svg, { Path } from "react-native-svg";
 import { DISPLAY_FONT, FONT_FAMILY, useAppColors } from "@/theme/tokens";
 
 interface PostLoginLoaderProps {
@@ -19,145 +19,134 @@ interface PostLoginLoaderProps {
   onDone: () => void;
 }
 
-const SEEKER_STEPS = [
-  "Setting up your space",
-  "Finding verified rooms near you",
-  "Ready to explore",
-];
-
-const OWNER_STEPS = [
-  "Setting up your workspace",
-  "Loading your listings & leads",
-  "Ready to manage",
-];
-
 /**
- * Full cinematic 3D motion-graphics brand intro:
- * - Soft radial breathing brass & teal studio halo
- * - 3 glass light-orb particles orbiting the PBR emblem
- * - Smooth camera dolly-in settle on the StayFinder 3D emblem
- * - Living PulseDot status indicator
+ * Clean, calm, Linear/Airbnb-style post-login transition:
+ * - Warm crisp light surface (zero jarring dark-to-light flash)
+ * - Minimal geometric StayFinder arch mark (clean SVG, razor-sharp at every DPI)
+ * - Plus Jakarta Sans wordmark & calm welcome copy
+ * - Single hairline 3px progress bar sweeping smoothly across 1.5s
+ * - Crisp emerald checkmark confirm right before entering the app
  */
 export function PostLoginLoader({ role, onDone }: PostLoginLoaderProps) {
   const c = useAppColors();
-  const [stepIdx, setStepIdx] = useState(0);
-  const messages = role === "owner" ? OWNER_STEPS : SEEKER_STEPS;
+  const [ready, setReady] = useState(false);
 
-  const orbit = useSharedValue(0);
-  const dolly = useSharedValue(0);
-  const halo = useSharedValue(0);
+  const progress = useSharedValue(0);
+  const markScale = useSharedValue(0.92);
+  const markOpacity = useSharedValue(0);
+  const checkScale = useSharedValue(0.7);
 
   useEffect(() => {
-    orbit.value = withRepeat(
-      withTiming(Math.PI * 2, { duration: 4800, easing: Easing.linear }),
-      -1,
-      false,
-    );
-    dolly.value = withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) });
-    halo.value = withRepeat(
-      withTiming(1, { duration: 2200, easing: Easing.inOut(Easing.sin) }),
-      -1,
-      true,
-    );
+    markOpacity.value = withTiming(1, { duration: 280, easing: Easing.out(Easing.cubic) });
+    markScale.value = withSpring(1, { damping: 18, stiffness: 220, mass: 0.9 });
+    progress.value = withTiming(1, {
+      duration: 1300,
+      easing: Easing.bezier(0.22, 1, 0.36, 1),
+    });
 
-    const t1 = setTimeout(() => setStepIdx(1), 900);
-    const t2 = setTimeout(() => setStepIdx(2), 1800);
-    const doneTimer = setTimeout(() => onDone(), 2650);
+    const readyTimer = setTimeout(() => {
+      setReady(true);
+      checkScale.value = withSpring(1, { damping: 15, stiffness: 260 });
+    }, 1150);
+
+    const doneTimer = setTimeout(() => onDone(), 1650);
 
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
+      clearTimeout(readyTimer);
       clearTimeout(doneTimer);
     };
-  }, [onDone, orbit, dolly, halo]);
+  }, [onDone, progress, markScale, markOpacity, checkScale]);
 
-  const stageStyle = useAnimatedStyle(() => ({
-    transform: [
-      { scale: interpolate(dolly.value, [0, 1], [0.86, 1]) },
-      { translateY: interpolate(dolly.value, [0, 1], [16, 0]) },
-    ],
-    opacity: interpolate(dolly.value, [0, 0.35, 1], [0, 1, 1]),
+  const markStyle = useAnimatedStyle(() => ({
+    opacity: markOpacity.value,
+    transform: [{ scale: markScale.value }],
   }));
 
-  const outerHaloStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: interpolate(halo.value, [0, 1], [0.92, 1.18]) }],
-    opacity: interpolate(halo.value, [0, 1], [0.22, 0.42]),
+  const barStyle = useAnimatedStyle(() => ({
+    width: `${Math.round(progress.value * 100)}%`,
   }));
 
-  const innerHaloStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: interpolate(halo.value, [0, 1], [1.08, 0.90]) }],
-    opacity: interpolate(halo.value, [0, 1], [0.18, 0.34]),
+  const checkStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: checkScale.value }],
   }));
 
-  const orb1Style = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: Math.cos(orbit.value) * 112 },
-      { translateY: Math.sin(orbit.value) * 42 },
-      { scale: interpolate(Math.sin(orbit.value), [-1, 1], [0.65, 1.15]) },
-    ],
-    opacity: interpolate(Math.sin(orbit.value), [-1, 1], [0.35, 0.95]),
-  }));
-
-  const orb2Style = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: Math.cos(orbit.value + (2 * Math.PI) / 3) * 124 },
-      { translateY: Math.sin(orbit.value + (2 * Math.PI) / 3) * 52 },
-      { scale: interpolate(Math.sin(orbit.value + 2.1), [-1, 1], [0.6, 1.1]) },
-    ],
-    opacity: interpolate(Math.sin(orbit.value + 2.1), [-1, 1], [0.3, 0.85]),
-  }));
-
-  const orb3Style = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: Math.cos(orbit.value + (4 * Math.PI) / 3) * 96 },
-      { translateY: Math.sin(orbit.value + (4 * Math.PI) / 3) * 68 },
-      { scale: interpolate(Math.sin(orbit.value + 4.2), [-1, 1], [0.65, 1.05]) },
-    ],
-    opacity: interpolate(Math.sin(orbit.value + 4.2), [-1, 1], [0.35, 0.9]),
-  }));
+  const accent = role === "owner" ? c.gold : c.emerald;
 
   return (
-    <View style={[styles.container, { backgroundColor: c.aubergineDark }]}>
-      {/* Cinematic Studio Light Halos */}
-      <Animated.View
-        pointerEvents="none"
-        style={[styles.haloOuter, { backgroundColor: c.gold }, outerHaloStyle]}
-      />
-      <Animated.View
-        pointerEvents="none"
-        style={[styles.haloInner, { backgroundColor: c.emerald }, innerHaloStyle]}
-      />
+    <View style={[styles.container, { backgroundColor: c.card }]}>
+      <Animated.View style={[styles.markWrap, markStyle]}>
+        {/* Clean crisp vector arch-pin brand mark */}
+        <View
+          style={[
+            styles.iconTile,
+            {
+              backgroundColor: c.aubergine,
+              shadowColor: c.aubergineDark,
+            },
+          ]}
+        >
+          <Svg width={32} height={32} viewBox="0 0 32 32" fill="none">
+            <Path
+              d="M16 4.5C10.753 4.5 6.5 8.753 6.5 14C6.5 20.6 16 27.5 16 27.5C16 27.5 25.5 20.6 25.5 14C25.5 8.753 21.247 4.5 16 4.5Z"
+              stroke={c.gold}
+              strokeWidth={2.4}
+              strokeLinejoin="round"
+            />
+            <Path
+              d="M12.2 14.5C12.2 12.401 13.901 10.7 16 10.7C18.099 10.7 19.8 12.401 19.8 14.5V17.4H12.2V14.5Z"
+              fill="#FFFFFF"
+            />
+          </Svg>
+        </View>
 
-      {/* Orbiting Glass Light Particles */}
-      <View pointerEvents="none" style={styles.orbitStage}>
-        <Animated.View style={[styles.orbBrass, { backgroundColor: c.gold }, orb1Style]} />
-        <Animated.View style={[styles.orbTeal, { backgroundColor: "#14B8A6" }, orb2Style]} />
-        <Animated.View style={[styles.orbGlass, orb3Style]} />
-      </View>
-
-      <Animated.View style={stageStyle}>
-        <StayFinderLogoAssemble
-          size={156}
-          showWordmark
-          layout="stack"
-          variant="light"
-          playKey={role}
-          subtitle={
-            role === "owner" ? "Owner Studio Workspace" : "Verified PGs & Rooms"
-          }
-        />
+        <Text style={[styles.wordmark, { color: c.aubergine }]}>
+          Stay<Text style={{ color: c.gold }}>Finder</Text>
+        </Text>
       </Animated.View>
 
       <Animated.View
-        key={stepIdx}
-        entering={FadeInDown.duration(240).springify().damping(18)}
-        style={styles.statusPill}
+        entering={FadeInDown.delay(140).duration(280).springify().damping(20)}
+        style={styles.copyWrap}
       >
-        <PulseDot color={role === "owner" ? c.gold : "#10B981"} size={6} />
-        <Animated.Text entering={FadeIn.duration(200)} style={styles.statusText}>
-          {messages[stepIdx]}
-        </Animated.Text>
+        <Text style={[styles.title, { color: c.text }]}>
+          {role === "owner" ? "Owner Studio" : "Welcome back"}
+        </Text>
+        <View style={styles.statusRow}>
+          {ready ? (
+            <Animated.View
+              key="ready"
+              entering={FadeIn.duration(180)}
+              style={[styles.readyRow, checkStyle]}
+            >
+              <Ionicons name="checkmark-circle" size={16} color={accent} />
+              <Text style={[styles.statusText, { color: accent, fontFamily: FONT_FAMILY.semiBold }]}>
+                All set
+              </Text>
+            </Animated.View>
+          ) : (
+            <Animated.Text
+              key="loading"
+              exiting={FadeOut.duration(120)}
+              style={[styles.statusText, { color: c.textMuted }]}
+            >
+              {role === "owner"
+                ? "Preparing your listings & leads"
+                : "Loading verified stays near you"}
+            </Animated.Text>
+          )}
+        </View>
       </Animated.View>
+
+      {/* Ultra-clean hairline progress bar */}
+      <View style={[styles.track, { backgroundColor: c.borderSoft }]}>
+        <Animated.View
+          style={[
+            styles.fill,
+            { backgroundColor: role === "owner" ? c.gold : c.aubergine },
+            barStyle,
+          ]}
+        />
+      </View>
     </View>
   );
 }
@@ -167,70 +156,61 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 32,
-    overflow: "hidden",
+    paddingHorizontal: 36,
   },
-  haloOuter: {
-    position: "absolute",
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    top: "30%",
+  markWrap: {
+    alignItems: "center",
+    gap: 14,
   },
-  haloInner: {
-    position: "absolute",
-    width: 190,
-    height: 190,
-    borderRadius: 95,
-    top: "34%",
+  iconTile: {
+    width: 68,
+    height: 68,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.16,
+    shadowRadius: 20,
+    elevation: 6,
   },
-  orbitStage: {
-    position: "absolute",
-    width: 280,
-    height: 200,
-    top: "33%",
+  wordmark: {
+    fontFamily: DISPLAY_FONT.extraBold,
+    fontSize: 26,
+    letterSpacing: -0.7,
+  },
+  copyWrap: {
+    alignItems: "center",
+    marginTop: 22,
+    gap: 6,
+  },
+  title: {
+    fontFamily: DISPLAY_FONT.bold,
+    fontSize: 18,
+    letterSpacing: -0.3,
+  },
+  statusRow: {
+    height: 22,
     alignItems: "center",
     justifyContent: "center",
   },
-  orbBrass: {
-    position: "absolute",
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
-  orbTeal: {
-    position: "absolute",
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  orbGlass: {
-    position: "absolute",
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: "rgba(255,255,255,0.45)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.7)",
-  },
-  statusPill: {
+  readyRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    marginTop: 34,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.10)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.16)",
+    gap: 5,
   },
   statusText: {
-    fontFamily: FONT_FAMILY.medium,
-    fontSize: 13,
-    color: "#EDEBF0",
-    letterSpacing: -0.1,
+    fontFamily: FONT_FAMILY.regular,
+    fontSize: 13.5,
+  },
+  track: {
+    width: 176,
+    height: 3.5,
+    borderRadius: 999,
+    overflow: "hidden",
+    marginTop: 28,
+  },
+  fill: {
+    height: "100%",
+    borderRadius: 999,
   },
 });
-
-export { DISPLAY_FONT };
