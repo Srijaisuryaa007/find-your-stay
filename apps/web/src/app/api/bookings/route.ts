@@ -127,31 +127,64 @@ export async function POST(req: Request) {
         };
       }
 
+      const existingBookingRows = await tx
+        .select()
+        .from(bookings)
+        .where(eq(bookings.leadId, approvedLead.id))
+        .limit(1);
+      const existingBooking = existingBookingRows[0];
+
+      if (existingBooking?.status === "paid") {
+        return {
+          ok: false as const,
+          status: 409,
+          error: "This booking has already been paid.",
+        };
+      }
+
       const rentAmount = prop.rent;
       const depositAmount = parsed.data.includeDeposit ? prop.deposit : 0;
       const platformFee = PLATFORM_FEE_INR;
       const taxAmount = Math.round(platformFee * GST_RATE);
       const totalAmount = rentAmount + depositAmount + platformFee + taxAmount;
-      const paymentRef = `SF-${Date.now().toString(36).toUpperCase()}-${crypto.randomInt(1000, 9999)}`;
+      const paymentRef =
+        existingBooking?.paymentRef ??
+        `SF-${Date.now().toString(36).toUpperCase()}-${crypto.randomInt(1000, 9999)}`;
 
-      const inserted = await tx
-        .insert(bookings)
-        .values({
-          propertyId: prop.id,
-          leadId: approvedLead.id,
-          seekerId: session.id,
-          seekerName: parsed.data.seekerName,
-          seekerPhone: cleanPhone,
-          paymentMethod: parsed.data.paymentMethod,
-          paymentRef,
-          rentAmount,
-          depositAmount,
-          platformFee,
-          taxAmount,
-          totalAmount,
-          status: "paid",
-        })
-        .returning();
+      const inserted = existingBooking
+        ? await tx
+            .update(bookings)
+            .set({
+              seekerName: parsed.data.seekerName,
+              seekerPhone: cleanPhone,
+              paymentMethod: parsed.data.paymentMethod,
+              rentAmount,
+              depositAmount,
+              platformFee,
+              taxAmount,
+              totalAmount,
+              status: "paid",
+            })
+            .where(eq(bookings.id, existingBooking.id))
+            .returning()
+        : await tx
+            .insert(bookings)
+            .values({
+              propertyId: prop.id,
+              leadId: approvedLead.id,
+              seekerId: session.id,
+              seekerName: parsed.data.seekerName,
+              seekerPhone: cleanPhone,
+              paymentMethod: parsed.data.paymentMethod,
+              paymentRef,
+              rentAmount,
+              depositAmount,
+              platformFee,
+              taxAmount,
+              totalAmount,
+              status: "paid",
+            })
+            .returning();
 
       const nextBeds = Math.max(0, prop.available_beds - 1);
       await tx
