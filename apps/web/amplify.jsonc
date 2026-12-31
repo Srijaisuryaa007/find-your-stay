@@ -1,7 +1,7 @@
 {
   "name": "find-your-stay",
   "deploy": {
-    "install": "pnpm install --frozen-lockfile",
+    "install": "pnpm --config.node-linker=hoisted --filter @stayfinder/web... install --frozen-lockfile",
     "build": "pnpm dlx @aws-amplifygen3/adapter-nextjs",
     "output_directory": ".amplify"
   }
