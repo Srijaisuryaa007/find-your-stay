@@ -19,6 +19,7 @@ import {
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthGateScreen } from "@/components/auth-gate-screen";
 import { PostLoginLoader } from "@/components/post-login-loader";
+import { AppAlertHost } from "@/components/ui/app-alert";
 import { useAppStore } from "@/stores/app-store";
 import { FONT_FAMILY, useAppColors } from "@/theme/tokens";
 
@@ -107,6 +108,7 @@ export default function RootLayout() {
             <Stack.Screen name="privacy" options={{ title: "Privacy Policy & Rules" }} />
           </Stack>
         )}
+        <AppAlertHost />
       </QueryClientProvider>
     </SafeAreaProvider>
   );

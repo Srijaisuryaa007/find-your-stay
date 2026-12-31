@@ -17,6 +17,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import type { SeedListingRecord } from "@stayfinder/db/seed-catalog";
 import { SpringPressable } from "@/components/motion";
 import { ScreenHeader } from "@/components/screen-header";
+import { appAlert } from "@/components/ui/app-alert";
 import { TicketChatModal } from "@/components/ticket-chat-modal";
 import { EmptyLeads3D } from "@/components/ui/webp-loop-3d";
 import {
@@ -122,7 +123,7 @@ export default function OwnerScreen() {
       void queryClient.invalidateQueries({ queryKey: ["mobile-my-visits"] });
     } catch (err) {
       if (prevLeads) queryClient.setQueryData(["mobile-owner-leads"], prevLeads);
-      Alert.alert("Update Failed", err instanceof Error ? err.message : "Could not update lead");
+      appAlert("Update Failed", err instanceof Error ? err.message : "Could not update lead");
     }
   }
 
@@ -144,7 +145,7 @@ export default function OwnerScreen() {
   async function pickPhoto() {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
-      Alert.alert("Permission required", "Allow photo access to upload room images.");
+      appAlert("Permission required", "Allow photo access to upload room images.");
       return;
     }
     const res = await ImagePicker.launchImageLibraryAsync({
@@ -181,7 +182,7 @@ export default function OwnerScreen() {
       void queryClient.invalidateQueries({ queryKey: ["mobile-listings"] });
     } catch (err) {
       rollback();
-      Alert.alert("Update Failed", err instanceof Error ? err.message : "Failed to update listing");
+      appAlert("Update Failed", err instanceof Error ? err.message : "Failed to update listing");
     }
   }
 
@@ -199,7 +200,7 @@ export default function OwnerScreen() {
       void queryClient.invalidateQueries({ queryKey: ["mobile-owner-leads"] });
     } catch (err) {
       rollback();
-      Alert.alert("Update Failed", err instanceof Error ? err.message : "Failed to update beds");
+      appAlert("Update Failed", err instanceof Error ? err.message : "Failed to update beds");
     }
   }
 
@@ -216,7 +217,7 @@ export default function OwnerScreen() {
       void queryClient.invalidateQueries({ queryKey: ["mobile-listing", item.id] });
     } catch (err) {
       rollback();
-      Alert.alert("Privacy Update Failed", err instanceof Error ? err.message : "Failed to update privacy");
+      appAlert("Privacy Update Failed", err instanceof Error ? err.message : "Failed to update privacy");
     }
   }
 
@@ -238,23 +239,23 @@ export default function OwnerScreen() {
     const nextBeds = Number(editTotalBeds);
 
     if (trimmedTitle.length < 6) {
-      Alert.alert("Invalid Title", "Title must be at least 6 characters.");
+      appAlert("Invalid Title", "Title must be at least 6 characters.");
       return;
     }
     if (trimmedDesc.length < 15) {
-      Alert.alert("Invalid Description", "Description must be at least 15 characters.");
+      appAlert("Invalid Description", "Description must be at least 15 characters.");
       return;
     }
     if (!Number.isFinite(nextRent) || nextRent < 1000) {
-      Alert.alert("Invalid Rent", "Enter a valid monthly rent (at least ₹1,000).");
+      appAlert("Invalid Rent", "Enter a valid monthly rent (at least ₹1,000).");
       return;
     }
     if (!Number.isFinite(nextDeposit) || nextDeposit < 0) {
-      Alert.alert("Invalid Deposit", "Enter a valid deposit amount (0 or more).");
+      appAlert("Invalid Deposit", "Enter a valid deposit amount (0 or more).");
       return;
     }
     if (!Number.isFinite(nextBeds) || nextBeds < 1 || nextBeds > 20) {
-      Alert.alert("Invalid Beds", "Total beds must be between 1 and 20.");
+      appAlert("Invalid Beds", "Total beds must be between 1 and 20.");
       return;
     }
 
@@ -275,14 +276,14 @@ export default function OwnerScreen() {
       void queryClient.invalidateQueries({ queryKey: ["mobile-listing", editingItem.id] });
     } catch (err) {
       rollback();
-      Alert.alert("Save Failed", err instanceof Error ? err.message : "Could not update property");
+      appAlert("Save Failed", err instanceof Error ? err.message : "Could not update property");
     } finally {
       setSavingEdit(false);
     }
   }
 
   function handleDeleteListing(item: MobileListing) {
-    Alert.alert(
+    appAlert(
       "Delete Property?",
       `Remove "${item.title}" from StayFinder? Seekers will no longer see this listing.`,
       [
@@ -324,9 +325,9 @@ export default function OwnerScreen() {
                 void queryClient.invalidateQueries({ queryKey: ["mobile-listings"] });
                 void queryClient.invalidateQueries({ queryKey: ["saved-pool"] });
                 void queryClient.invalidateQueries({ queryKey: ["compare-pool"] });
-                Alert.alert("Deleted", "Your listing has been removed.");
+                appAlert("Deleted", "Your listing has been removed.");
               } catch (err) {
-                Alert.alert(
+                appAlert(
                   "Delete Failed",
                   err instanceof Error ? err.message : "Could not delete listing",
                 );
@@ -342,15 +343,15 @@ export default function OwnerScreen() {
     try {
       await verifyVisitCodeApi(leadId);
       await queryClient.invalidateQueries({ queryKey: ["mobile-owner-leads"] });
-      Alert.alert("Visit Verified", "Doorstep visit verified. The seeker can now post a verified review.");
+      appAlert("Visit Verified", "Doorstep visit verified. The seeker can now post a verified review.");
     } catch (err) {
-      Alert.alert("Verification Failed", err instanceof Error ? err.message : "Could not verify visit");
+      appAlert("Verification Failed", err instanceof Error ? err.message : "Could not verify visit");
     }
   }
 
   async function handlePublish() {
     if (!user || !authToken) {
-      Alert.alert(
+      appAlert(
         "Sign in required",
         "Sign in as a Room Publisher to post verified rooms.",
         [
@@ -361,22 +362,22 @@ export default function OwnerScreen() {
       return;
     }
     if (title.trim().length < 6) {
-      Alert.alert("Incomplete Title", "Enter a clear room title (at least 6 characters).");
+      appAlert("Incomplete Title", "Enter a clear room title (at least 6 characters).");
       return;
     }
     if (description.trim().length < 30) {
-      Alert.alert(
+      appAlert(
         "Detailed Description Required",
         "Please write at least 30 characters describing room size, ventilation, water/power backup, and house rules.",
       );
       return;
     }
     if (!address.trim()) {
-      Alert.alert("Address Required", "Enter the full street address for tenant verification.");
+      appAlert("Address Required", "Enter the full street address for tenant verification.");
       return;
     }
     if (selectedRules.length === 0) {
-      Alert.alert(
+      appAlert(
         "Rules & Regulations",
         "Select at least one house rule or regulation for clarity.",
       );
@@ -420,9 +421,9 @@ export default function OwnerScreen() {
       setImageUri(undefined);
       await queryClient.invalidateQueries({ queryKey: ["mobile-owner-listings"] });
       await queryClient.invalidateQueries({ queryKey: ["mobile-listings"] });
-      Alert.alert("Published", "Your room listing is now live.");
+      appAlert("Published", "Your room listing is now live.");
     } catch (err) {
-      Alert.alert("Publish Failed", err instanceof Error ? err.message : "Could not publish listing");
+      appAlert("Publish Failed", err instanceof Error ? err.message : "Could not publish listing");
     } finally {
       setSaving(false);
     }
@@ -711,10 +712,10 @@ export default function OwnerScreen() {
                       void (async () => {
                         try {
                           await confirmAvailabilityApi(item.id);
-                          Alert.alert("Confirmed", "Room availability confirmed for this week.");
+                          appAlert("Confirmed", "Room availability confirmed for this week.");
                           void queryClient.invalidateQueries({ queryKey: ["mobile-owner-listings"] });
                         } catch (err) {
-                          Alert.alert(
+                          appAlert(
                             "Error",
                             err instanceof Error ? err.message : "Could not confirm availability",
                           );

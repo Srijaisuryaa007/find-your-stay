@@ -21,6 +21,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { FlipCard3D, ParallaxHero, SpringPressable } from "@/components/motion";
+import { appAlert } from "@/components/ui/app-alert";
 import { StayFinderLoader3D } from "@/components/stayfinder-loader-3d";
 import {
   ThermalReceiptPrinter,
@@ -167,7 +168,7 @@ export default function ListingDetailScreen() {
 
   async function handleSubmitReview() {
     if (!listing || reviewText.trim().length < 10) {
-      Alert.alert("Review Too Short", "Please write at least 10 characters.");
+      appAlert("Review Too Short", "Please write at least 10 characters.");
       return;
     }
     setSubmittingReview(true);
@@ -180,9 +181,9 @@ export default function ListingDetailScreen() {
       setReviewText("");
       setReviewOpen(false);
       await queryClient.invalidateQueries({ queryKey: ["mobile-reviews", listing.id] });
-      Alert.alert("Thank You", "Your verified review has been published.");
+      appAlert("Thank You", "Your verified review has been published.");
     } catch (err) {
-      Alert.alert("Verified Visit Required", err instanceof Error ? err.message : "Could not post review");
+      appAlert("Verified Visit Required", err instanceof Error ? err.message : "Could not post review");
     } finally {
       setSubmittingReview(false);
     }
@@ -199,14 +200,14 @@ export default function ListingDetailScreen() {
       });
       setReportDetails("");
       setReportOpen(false);
-      Alert.alert(
+      appAlert(
         "Report Received",
         res.autoHidden
           ? "This listing has been temporarily hidden for moderator review."
           : "Thank you. Our safety team will review this listing.",
       );
     } catch (err) {
-      Alert.alert("Error", err instanceof Error ? err.message : "Could not submit report");
+      appAlert("Error", err instanceof Error ? err.message : "Could not submit report");
     } finally {
       setSubmittingReport(false);
     }
@@ -215,7 +216,7 @@ export default function ListingDetailScreen() {
   async function handleBookAndPay() {
     if (!listing) return;
     if (seekerName.trim().length < 2 || !/^(\+91|0)?[6-9]\d{9}$/.test(seekerPhone.trim())) {
-      Alert.alert("Invalid Details", "Enter your name and a valid 10-digit Indian mobile number.");
+      appAlert("Invalid Details", "Enter your name and a valid 10-digit Indian mobile number.");
       return;
     }
     setPaying(true);
@@ -235,7 +236,7 @@ export default function ListingDetailScreen() {
       await queryClient.invalidateQueries({ queryKey: ["mobile-my-visits"] });
       await queryClient.invalidateQueries({ queryKey: ["mobile-lead-messages"] });
     } catch (err) {
-      Alert.alert("Payment Failed", err instanceof Error ? err.message : "Unable to complete booking");
+      appAlert("Payment Failed", err instanceof Error ? err.message : "Unable to complete booking");
     } finally {
       setPaying(false);
     }
@@ -259,14 +260,14 @@ export default function ListingDetailScreen() {
   async function handleSendVisit() {
     if (!listing) return;
     if (seekerName.trim().length < 2 || !/^(\+91|0)?[6-9]\d{9}$/.test(seekerPhone.trim())) {
-      Alert.alert(
+      appAlert(
         "Invalid Details",
         "Please enter your name and a valid 10-digit Indian mobile number.",
       );
       return;
     }
     if (!rulesAccepted) {
-      Alert.alert(
+      appAlert(
         "House Rules",
         "Please review and accept the property's house rules before requesting a visit.",
       );
@@ -291,9 +292,9 @@ export default function ListingDetailScreen() {
       await queryClient.invalidateQueries({ queryKey: ["mobile-listing", listing.id] });
       await queryClient.invalidateQueries({ queryKey: ["mobile-my-visits"] });
       await queryClient.invalidateQueries({ queryKey: ["mobile-owner-leads"] });
-      Alert.alert("Visit Requested", `Your pre-qualified request was sent to ${listing.ownerName}.`);
+      appAlert("Visit Requested", `Your pre-qualified request was sent to ${listing.ownerName}.`);
     } catch (err) {
-      Alert.alert("Request Failed", err instanceof Error ? err.message : "Could not send visit request");
+      appAlert("Request Failed", err instanceof Error ? err.message : "Could not send visit request");
     } finally {
       setSubmitting(false);
     }
@@ -346,7 +347,7 @@ export default function ListingDetailScreen() {
               haptic
               onPress={() => {
                 const res = toggleCompare(listing.id);
-                if (!res.ok && res.reason) Alert.alert("Compare", res.reason);
+                if (!res.ok && res.reason) appAlert("Compare", res.reason);
               }}
               accessibilityLabel={isCompared ? "Remove from compare" : "Compare listing"}
               style={styles.heroIconBtn}
@@ -514,7 +515,7 @@ export default function ListingDetailScreen() {
                   haptic
                   onPress={() => {
                     if (!contactUnlocked) {
-                      Alert.alert(
+                      appAlert(
                         "Number Protected",
                         listing.contactPrivacy === "on_request"
                           ? "Owner locked direct contact until you send a Request Visit."
@@ -556,7 +557,7 @@ export default function ListingDetailScreen() {
                     haptic
                     onPress={() => {
                       if (!contactUnlocked) {
-                        Alert.alert(
+                        appAlert(
                           "WhatsApp Protected",
                           listing.contactPrivacy === "on_request"
                             ? "Direct WhatsApp unlocks once you send a Request Visit."
@@ -1070,7 +1071,7 @@ export default function ListingDetailScreen() {
           <SpringPressable
             haptic
             onPress={() =>
-              Alert.alert(
+              appAlert(
                 "Publisher Environment",
                 "Room Publishers and Seekers use separate environments. Sign out and log in as a Seeker to request visits or book rooms.",
               )

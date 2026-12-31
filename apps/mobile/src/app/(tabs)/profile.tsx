@@ -16,6 +16,7 @@ import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import type { UserRole } from "@stayfinder/validators";
 import { ScreenHeader } from "@/components/screen-header";
+import { appAlert } from "@/components/ui/app-alert";
 import { TicketChatModal } from "@/components/ticket-chat-modal";
 import {
   deleteAccountApi,
@@ -108,7 +109,7 @@ export default function ProfileScreen() {
 
   async function handleSubmitKyc() {
     if (kycBusiness.trim().length < 2 || kycDocRef.trim().length < 4) {
-      Alert.alert("Incomplete KYC", "Enter your property/business name and masked ID or property reference.");
+      appAlert("Incomplete KYC", "Enter your property/business name and masked ID or property reference.");
       return;
     }
     setSavingKyc(true);
@@ -120,9 +121,9 @@ export default function ProfileScreen() {
       });
       setKycOpen(false);
       await queryClient.invalidateQueries({ queryKey: ["mobile-owner-kyc"] });
-      Alert.alert("KYC Submitted", "Your verification request is under review.");
+      appAlert("KYC Submitted", "Your verification request is under review.");
     } catch (err) {
-      Alert.alert("Error", err instanceof Error ? err.message : "Could not submit KYC");
+      appAlert("Error", err instanceof Error ? err.message : "Could not submit KYC");
     } finally {
       setSavingKyc(false);
     }
@@ -157,7 +158,7 @@ export default function ProfileScreen() {
 
   async function handleSendOtp() {
     if (!/^(\+91|0)?[6-9]\d{9}$/.test(phone.trim())) {
-      Alert.alert("Invalid Phone", "Enter a valid 10-digit Indian mobile number.");
+      appAlert("Invalid Phone", "Enter a valid 10-digit Indian mobile number.");
       return;
     }
     setLoading(true);
@@ -165,13 +166,13 @@ export default function ProfileScreen() {
       const res = await requestOtpApi(phone.trim());
       if (res.devCode) {
         setOtp(res.devCode);
-        Alert.alert("OTP Sent", `Verification code: ${res.devCode}`);
+        appAlert("OTP Sent", `Verification code: ${res.devCode}`);
       } else {
-        Alert.alert("OTP Sent", "Enter the 6-digit code sent to your phone.");
+        appAlert("OTP Sent", "Enter the 6-digit code sent to your phone.");
       }
       setStep("otp");
     } catch (err) {
-      Alert.alert("Error", err instanceof Error ? err.message : "Failed to send OTP");
+      appAlert("Error", err instanceof Error ? err.message : "Failed to send OTP");
     } finally {
       setLoading(false);
     }
@@ -179,7 +180,7 @@ export default function ProfileScreen() {
 
   async function handleVerify() {
     if (otp.trim().length !== 6) {
-      Alert.alert("Invalid OTP", "Enter the 6-digit verification code.");
+      appAlert("Invalid OTP", "Enter the 6-digit verification code.");
       return;
     }
     setLoading(true);
@@ -198,7 +199,7 @@ export default function ProfileScreen() {
       setStep("phone");
       router.replace(authRole === "owner" ? "/(tabs)/owner" : "/(tabs)");
     } catch (err) {
-      Alert.alert("Verification Failed", err instanceof Error ? err.message : "Invalid OTP");
+      appAlert("Verification Failed", err instanceof Error ? err.message : "Invalid OTP");
     } finally {
       setLoading(false);
     }
@@ -206,15 +207,15 @@ export default function ProfileScreen() {
 
   async function handlePasswordAuth() {
     if (authMode === "signup" && name.trim().length < 2) {
-      Alert.alert("Name Required", "Enter your full name (at least 2 characters).");
+      appAlert("Name Required", "Enter your full name (at least 2 characters).");
       return;
     }
     if (!identifier.trim()) {
-      Alert.alert("Account Required", "Enter your email address or 10-digit mobile number.");
+      appAlert("Account Required", "Enter your email address or 10-digit mobile number.");
       return;
     }
     if (password.length < 6) {
-      Alert.alert("Password Too Short", "Password must be at least 6 characters.");
+      appAlert("Password Too Short", "Password must be at least 6 characters.");
       return;
     }
 
@@ -234,7 +235,7 @@ export default function ProfileScreen() {
       setPassword("");
       router.replace(authRole === "owner" ? "/(tabs)/owner" : "/(tabs)");
     } catch (err) {
-      Alert.alert(
+      appAlert(
         authMode === "signup" ? "Sign Up Failed" : "Sign In Failed",
         err instanceof Error ? err.message : "Unable to authenticate",
       );
@@ -264,9 +265,9 @@ export default function ProfileScreen() {
         budgetMax: Number(budgetMax) || null,
       });
       setEditOpen(false);
-      Alert.alert("Saved", "Your profile preferences were updated.");
+      appAlert("Saved", "Your profile preferences were updated.");
     } catch {
-      Alert.alert("Error", "Could not save profile.");
+      appAlert("Error", "Could not save profile.");
     } finally {
       setSavingProfile(false);
     }
@@ -508,7 +509,7 @@ export default function ProfileScreen() {
 
               <Pressable
                 onPress={() => {
-                  Alert.alert(
+                  appAlert(
                     "Delete Account",
                     "This permanently deletes your account, personal details, and hides your listings. This action cannot be undone.",
                     [
@@ -521,9 +522,9 @@ export default function ProfileScreen() {
                             try {
                               await deleteAccountApi();
                               setUser(null);
-                              Alert.alert("Account Deleted", "Your account data has been removed.");
+                              appAlert("Account Deleted", "Your account data has been removed.");
                             } catch (err) {
-                              Alert.alert(
+                              appAlert(
                                 "Delete Failed",
                                 err instanceof Error ? err.message : "Could not delete account",
                               );
@@ -913,7 +914,7 @@ export default function ProfileScreen() {
 
               <Pressable
                 onPress={() => {
-                  Alert.alert(
+                  appAlert(
                     "Delete Account",
                     "This permanently deletes your account, personal details, and hides your listings. This action cannot be undone.",
                     [
@@ -926,9 +927,9 @@ export default function ProfileScreen() {
                             try {
                               await deleteAccountApi();
                               setUser(null);
-                              Alert.alert("Account Deleted", "Your account data has been removed.");
+                              appAlert("Account Deleted", "Your account data has been removed.");
                             } catch (err) {
-                              Alert.alert(
+                              appAlert(
                                 "Delete Failed",
                                 err instanceof Error ? err.message : "Could not delete account",
                               );

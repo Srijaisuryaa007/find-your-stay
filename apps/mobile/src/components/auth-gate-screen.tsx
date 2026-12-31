@@ -23,6 +23,7 @@ import type { UserRole } from "@stayfinder/validators";
 import { IsometricRoom3D } from "@/components/isometric-room-3d";
 import { SpringPressable } from "@/components/motion";
 import { StayFinderLogoAssemble } from "@/components/stayfinder-logo-assemble";
+import { appAlert } from "@/components/ui/app-alert";
 import { ShimmerButton, SplitText } from "@/components/ui/kinetic";
 import {
   getGoogleAuthUrlApi,
@@ -126,7 +127,7 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
   function showAuthError(title: string, err: unknown) {
     const msg = err instanceof Error ? err.message : "Unable to authenticate";
     if (tab === "login" && msg.toLowerCase().includes("sign up")) {
-      Alert.alert("Account Not Found", msg, [
+      appAlert("Account Not Found", msg, [
         { text: "Cancel", style: "cancel" },
         {
           text: "Sign Up",
@@ -138,7 +139,7 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
       ]);
       return;
     }
-    Alert.alert(title, msg);
+    appAlert(title, msg);
   }
 
   async function processGoogleCallbackUrl(callbackUrl: string): Promise<boolean> {
@@ -186,7 +187,7 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
         } catch (err) {
           googleInFlightRef.current = false;
           setLoading(false);
-          Alert.alert(
+          appAlert(
             "Google Sign-In Failed",
             err instanceof Error ? err.message : "Unable to verify Google login",
           );
@@ -210,15 +211,15 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
 
   async function handlePasswordSubmit() {
     if (tab === "signup" && name.trim().length < 2) {
-      Alert.alert("Name Required", "Enter your full name (at least 2 characters).");
+      appAlert("Name Required", "Enter your full name (at least 2 characters).");
       return;
     }
     if (!identifier.trim()) {
-      Alert.alert("Account Required", "Enter your email address or 10-digit mobile number.");
+      appAlert("Account Required", "Enter your email address or 10-digit mobile number.");
       return;
     }
     if (password.length < 6) {
-      Alert.alert("Password Too Short", "Password must be at least 6 characters.");
+      appAlert("Password Too Short", "Password must be at least 6 characters.");
       return;
     }
 
@@ -241,7 +242,7 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
 
   async function handleSendOtp() {
     if (!/^(\+91|0)?[6-9]\d{9}$/.test(phone.trim())) {
-      Alert.alert("Invalid Phone", "Enter a valid 10-digit Indian mobile number.");
+      appAlert("Invalid Phone", "Enter a valid 10-digit Indian mobile number.");
       return;
     }
     setLoading(true);
@@ -249,13 +250,13 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
       const res = await requestOtpApi(phone.trim());
       if (res.devCode) {
         setOtp(res.devCode);
-        Alert.alert("OTP Sent", `Verification code: ${res.devCode}`);
+        appAlert("OTP Sent", `Verification code: ${res.devCode}`);
       } else {
-        Alert.alert("OTP Sent", "Enter the 6-digit code sent to your phone.");
+        appAlert("OTP Sent", "Enter the 6-digit code sent to your phone.");
       }
       setOtpStep("code");
     } catch (err) {
-      Alert.alert("Error", err instanceof Error ? err.message : "Failed to send OTP");
+      appAlert("Error", err instanceof Error ? err.message : "Failed to send OTP");
     } finally {
       setLoading(false);
     }
@@ -263,7 +264,7 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
 
   async function handleVerifyOtp() {
     if (otp.trim().length !== 6) {
-      Alert.alert("Invalid OTP", "Enter the 6-digit verification code.");
+      appAlert("Invalid OTP", "Enter the 6-digit verification code.");
       return;
     }
     setLoading(true);
@@ -337,7 +338,7 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
           errParams.get("error_description") ??
           errParams.get("error") ??
           `Callback keys: ${Array.from(errParams.keys()).join(", ") || "none"}`;
-        Alert.alert("Google Sign-In", errDesc);
+        appAlert("Google Sign-In", errDesc);
       }
     } catch (err) {
       showAuthError("Google Sign-In Failed", err);
