@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const rootModules = path.resolve("../../node_modules");
@@ -55,3 +55,23 @@ while (queue.length > 0) {
 }
 
 console.log(`Done! Verified ${visited.size} runtime package(s).`);
+
+// Ensure middleware-manifest.json has functions/middleware objects so Next.js 15 never crashes in getEdgeFunctionsPages()
+const manifestPath = path.resolve(".amplify/compute/default/.next/server/middleware-manifest.json");
+mkdirSync(path.dirname(manifestPath), { recursive: true });
+let manifest = { version: 3, middleware: {}, functions: {}, sortedMiddleware: [] };
+if (existsSync(manifestPath)) {
+  try {
+    const parsed = JSON.parse(readFileSync(manifestPath, "utf8"));
+    manifest = {
+      version: parsed.version ?? 3,
+      middleware: parsed.middleware ?? {},
+      functions: parsed.functions ?? {},
+      sortedMiddleware: Array.isArray(parsed.sortedMiddleware) ? parsed.sortedMiddleware : [],
+    };
+  } catch {
+    // keep safe default manifest
+  }
+}
+writeFileSync(manifestPath, JSON.stringify(manifest));
+console.log("Verified middleware-manifest.json");
