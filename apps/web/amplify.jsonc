@@ -1,0 +1,8 @@
+{
+  "name": "find-your-stay",
+  "deploy": {
+    "install": "pnpm install --frozen-lockfile",
+    "build": "pnpm dlx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  }
+}

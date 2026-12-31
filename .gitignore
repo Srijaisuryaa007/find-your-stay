@@ -27,6 +27,10 @@ dist/
 # blender backups
 *.blend1
 
+# amplify gen 3 build output
+/.amplify/
+apps/web/.amplify/
+
 # logs
 *.log
 npm-debug.log*
