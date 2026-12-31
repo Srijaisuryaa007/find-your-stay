@@ -24,6 +24,12 @@ import { IsometricRoom3D } from "@/components/isometric-room-3d";
 import { SpringPressable } from "@/components/motion";
 import { StayFinderLogoAssemble } from "@/components/stayfinder-logo-assemble";
 import { appAlert } from "@/components/ui/app-alert";
+import {
+  ElasticTabSwitch,
+  FocusField,
+  OtpPinBoxes,
+  PasswordStrengthMeter,
+} from "@/components/ui/auth-bits";
 import { ShimmerButton, SplitText } from "@/components/ui/kinetic";
 import {
   getGoogleAuthUrlApi,
@@ -640,113 +646,87 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
             { backgroundColor: c.card, borderColor: c.borderSoft, shadowColor: c.aubergine },
           ]}
         >
-          {/* Segmented Control */}
-          <View style={[styles.tabRow, { backgroundColor: c.secondaryBg }]}>
-            <Pressable
-              onPress={() => {
-                void Haptics.selectionAsync();
-                setTab("login");
-                setOtpStep("phone");
-              }}
-              style={[
-                styles.tabBtn,
-                tab === "login" && [styles.tabBtnActive, { backgroundColor: c.card, shadowColor: c.aubergine }],
-              ]}
-            >
-              <Text
-                style={[
-                  styles.tabText,
-                  {
-                    color: tab === "login" ? c.aubergine : c.textMuted,
-                    fontFamily: tab === "login" ? FONT_FAMILY.bold : FONT_FAMILY.medium,
-                  },
-                ]}
-              >
-                {t.loginBtn}
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                void Haptics.selectionAsync();
-                setTab("signup");
-                setOtpStep("phone");
-              }}
-              style={[
-                styles.tabBtn,
-                tab === "signup" && [styles.tabBtnActive, { backgroundColor: c.card, shadowColor: c.aubergine }],
-              ]}
-            >
-              <Text
-                style={[
-                  styles.tabText,
-                  {
-                    color: tab === "signup" ? c.aubergine : c.textMuted,
-                    fontFamily: tab === "signup" ? FONT_FAMILY.bold : FONT_FAMILY.medium,
-                  },
-                ]}
-              >
-                {t.signupBtn}
-              </Text>
-            </Pressable>
-          </View>
+          {/* React Bits Elastic Sliding Segmented Control */}
+          <ElasticTabSwitch
+            options={[
+              { key: "login", label: t.loginBtn },
+              { key: "signup", label: t.signupBtn },
+            ]}
+            value={tab}
+            onChange={(next) => {
+              setTab(next as "login" | "signup");
+              setOtpStep("phone");
+            }}
+          />
 
           {!useOtp ? (
             <View style={{ gap: 14 }}>
               {tab === "signup" ? (
-                <View>
-                  <Text style={[styles.label, { color: c.textMuted }]}>Full Name</Text>
-                  <View style={[styles.inputRow, { borderColor: c.border, backgroundColor: c.bg }]}>
-                    <Ionicons name="person-outline" size={17} color={c.textSubtle} style={styles.inputIcon} />
-                    <TextInput
-                      value={name}
-                      onChangeText={setName}
-                      placeholder="Aarav Kumar"
-                      placeholderTextColor={c.textSubtle}
-                      style={[styles.flexInput, { color: c.text }]}
-                    />
-                  </View>
-                </View>
+                <FocusField
+                  label="Full Name"
+                  icon="person-outline"
+                  value={name}
+                  onChangeText={setName}
+                  placeholder="Aarav Kumar"
+                  valid={name.trim().length >= 2}
+                  accentColor={role === "owner" ? c.goldDark : c.aubergine}
+                />
               ) : null}
 
-              <View>
-                <Text style={[styles.label, { color: c.textMuted }]}>
-                  Email or Mobile Number
-                </Text>
-                <View style={[styles.inputRow, { borderColor: c.border, backgroundColor: c.bg }]}>
-                  <Ionicons name="mail-outline" size={17} color={c.textSubtle} style={styles.inputIcon} />
-                  <TextInput
+              {(() => {
+                const raw = identifier.trim();
+                const isEmail = raw.includes("@");
+                const digits = raw.replace(/\D/g, "");
+                const looksPhone = !isEmail && digits.length >= 6;
+                const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw);
+                const phoneValid = /^\d{10}$/.test(digits);
+                const badgeText = isEmail
+                  ? emailValid
+                    ? "Valid email"
+                    : "Email"
+                  : looksPhone
+                    ? phoneValid
+                      ? "+91 valid"
+                      : `${digits.length}/10 digits`
+                    : undefined;
+                return (
+                  <FocusField
+                    label="Email or Mobile Number"
+                    icon={looksPhone ? "call-outline" : "mail-outline"}
                     value={identifier}
                     onChangeText={setIdentifier}
                     placeholder="you@gmail.com or 9876543210"
-                    placeholderTextColor={c.textSubtle}
                     autoCapitalize="none"
-                    keyboardType="email-address"
-                    style={[styles.flexInput, { color: c.text }]}
+                    keyboardType={looksPhone ? "phone-pad" : "email-address"}
+                    valid={emailValid || phoneValid}
+                    badgeText={badgeText}
+                    accentColor={role === "owner" ? c.goldDark : c.aubergine}
                   />
-                </View>
-              </View>
+                );
+              })()}
 
               <View>
-                <Text style={[styles.label, { color: c.textMuted }]}>Password</Text>
-                <View style={[styles.inputRow, { borderColor: c.border, backgroundColor: c.bg }]}>
-                  <Ionicons name="lock-closed-outline" size={17} color={c.textSubtle} style={styles.inputIcon} />
-                  <TextInput
-                    value={password}
-                    onChangeText={setPassword}
-                    placeholder="Minimum 6 characters"
-                    placeholderTextColor={c.textSubtle}
-                    secureTextEntry={!showPassword}
-                    autoCapitalize="none"
-                    style={[styles.flexInput, { color: c.text }]}
-                  />
-                  <Pressable onPress={() => setShowPassword((v) => !v)} hitSlop={10}>
-                    <Ionicons
-                      name={showPassword ? "eye-off-outline" : "eye-outline"}
-                      size={18}
-                      color={c.textMuted}
-                    />
-                  </Pressable>
-                </View>
+                <FocusField
+                  label="Password"
+                  icon="lock-closed-outline"
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder="Minimum 6 characters"
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  valid={password.length >= 6}
+                  accentColor={role === "owner" ? c.goldDark : c.aubergine}
+                  rightSlot={
+                    <Pressable onPress={() => setShowPassword((v) => !v)} hitSlop={10}>
+                      <Ionicons
+                        name={showPassword ? "eye-off-outline" : "eye-outline"}
+                        size={18}
+                        color={c.textMuted}
+                      />
+                    </Pressable>
+                  }
+                />
+                {tab === "signup" ? <PasswordStrengthMeter password={password} /> : null}
               </View>
 
               <ShimmerButton
@@ -846,23 +826,14 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
                 </View>
               </View>
 
-              <SpringPressable
-                haptic
+              <ShimmerButton
+                label="Send OTP"
                 onPress={() => void handleSendOtp()}
-                disabled={loading}
-                style={[
-                  styles.submitBtn,
-                  {
-                    backgroundColor: role === "owner" ? c.goldDark : c.aubergine,
-                    opacity: loading ? 0.72 : 1,
-                  },
-                ]}
-              >
-                <Text style={styles.submitText}>
-                  {loading ? "Sending code..." : "Send OTP"}
-                </Text>
-                {!loading ? <Ionicons name="arrow-forward" size={16} color="#FFFFFF" /> : null}
-              </SpringPressable>
+                loading={loading}
+                rightIcon="arrow-forward"
+                backgroundColor={role === "owner" ? c.goldDark : c.aubergine}
+                style={{ marginTop: 4 }}
+              />
 
               <Pressable onPress={() => setUseOtp(false)} style={styles.altMethodBtn}>
                 <Ionicons name="mail-outline" size={14} color={c.aubergine} />
@@ -877,26 +848,11 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
                 <Text style={[styles.label, { color: c.textMuted }]}>
                   6-Digit Verification Code
                 </Text>
-                <TextInput
+                <OtpPinBoxes
                   value={otp}
                   onChangeText={setOtp}
-                  placeholder="000000"
-                  placeholderTextColor={c.textSubtle}
-                  keyboardType="number-pad"
-                  maxLength={6}
-                  style={[
-                    styles.inputBox,
-                    {
-                      borderColor: c.border,
-                      backgroundColor: c.bg,
-                      color: c.text,
-                      fontFamily: FONT_FAMILY.bold,
-                      fontSize: 20,
-                      letterSpacing: 8,
-                      textAlign: "center",
-                      fontVariant: ["tabular-nums"],
-                    },
-                  ]}
+                  length={6}
+                  accentColor={role === "owner" ? c.goldDark : c.aubergine}
                 />
               </View>
 
