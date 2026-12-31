@@ -7,6 +7,7 @@ import { ListingCard } from "@/components/listing-card";
 import { SpringPressable } from "@/components/motion";
 import { ScreenHeader } from "@/components/screen-header";
 import { StayFinderLoader3D } from "@/components/stayfinder-loader-3d";
+import { EmptySaved3D } from "@/components/ui/webp-loop-3d";
 import { fetchListingsApi, type MobileListing } from "@/services/api";
 import { useAppStore } from "@/stores/app-store";
 import { useTabBarScroll } from "@/stores/tab-bar-store";
@@ -84,9 +85,7 @@ export default function SavedScreen() {
                 { backgroundColor: c.card, borderColor: c.borderSoft, shadowColor: c.aubergine },
               ]}
             >
-              <View style={[styles.emptyIcon, { backgroundColor: c.secondaryBg }]}>
-                <Ionicons name="bookmark-outline" size={24} color={c.aubergine} />
-              </View>
+              <EmptySaved3D size={120} />
               <Text style={[styles.emptyTitle, { color: c.text }]}>No saved rooms yet</Text>
               <Text style={[styles.emptySub, { color: c.textMuted }]}>
                 Tap the bookmark icon on any room card to keep your top options in one place.

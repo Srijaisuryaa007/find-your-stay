@@ -18,6 +18,7 @@ import type { SeedListingRecord } from "@stayfinder/db/seed-catalog";
 import { SpringPressable } from "@/components/motion";
 import { ScreenHeader } from "@/components/screen-header";
 import { TicketChatModal } from "@/components/ticket-chat-modal";
+import { EmptyLeads3D } from "@/components/ui/webp-loop-3d";
 import {
   confirmAvailabilityApi,
   createListingApi,
@@ -764,11 +765,20 @@ export default function OwnerScreen() {
           <View
             style={[
               styles.card,
-              { backgroundColor: c.card, borderColor: c.borderSoft, shadowColor: c.aubergine },
+              {
+                backgroundColor: c.card,
+                borderColor: c.borderSoft,
+                shadowColor: c.aubergine,
+                alignItems: "center",
+                paddingVertical: 26,
+              },
             ]}
           >
-            <Text style={[styles.cardTitle, { color: c.text }]}>No visit requests yet</Text>
-            <Text style={{ color: c.textMuted, fontSize: 13, lineHeight: 19 }}>
+            <EmptyLeads3D size={124} />
+            <Text style={[styles.cardTitle, { color: c.text, textAlign: "center" }]}>
+              No visit requests yet
+            </Text>
+            <Text style={{ color: c.textMuted, fontSize: 13, lineHeight: 19, textAlign: "center" }}>
               Tenant visit inquiries will appear here as soon as seekers request a tour.
             </Text>
           </View>

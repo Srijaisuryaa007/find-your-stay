@@ -20,6 +20,7 @@ import { HUBS, type SeedListingRecord } from "@stayfinder/db/seed-catalog";
 import { ListingCard } from "@/components/listing-card";
 import { SpringPressable } from "@/components/motion";
 import { ScreenHeader } from "@/components/screen-header";
+import { LocationPin3D } from "@/components/ui/webp-loop-3d";
 import {
   createSavedSearchApi,
   fetchListingsApi,
@@ -231,7 +232,7 @@ export default function ExploreScreen() {
               },
             ]}
           >
-            <Ionicons name="location-outline" size={16} color={c.headerMuted} />
+            <LocationPin3D size={24} />
             <TextInput
               value={filters.q}
               onChangeText={(q) => setFilters({ q })}

@@ -180,3 +180,59 @@ export function StaggerCard({ children, index = 0, style }: StaggerCardProps) {
     </Animated.View>
   );
 }
+
+interface FlipCard3DProps {
+  flipped: boolean;
+  front: React.ReactNode;
+  back: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+}
+
+/**
+ * Interactive 3D Y-axis card flip (`perspective: 1100`, `rotateY: 0 -> 180deg`).
+ * Both faces run strictly on the native UI thread via Reanimated worklets.
+ */
+export function FlipCard3D({ flipped, front, back, style }: FlipCard3DProps) {
+  const progress = useSharedValue(flipped ? 1 : 0);
+
+  React.useEffect(() => {
+    progress.value = withSpring(flipped ? 1 : 0, {
+      damping: 18,
+      stiffness: 180,
+      mass: 0.9,
+    });
+  }, [flipped, progress]);
+
+  const frontStyle = useAnimatedStyle(() => ({
+    transform: [
+      { perspective: 1100 },
+      { rotateY: `${interpolate(progress.value, [0, 1], [0, 180])}deg` },
+    ],
+    opacity: progress.value < 0.5 ? 1 : 0,
+    backfaceVisibility: "hidden",
+  }));
+
+  const backStyle = useAnimatedStyle(() => ({
+    transform: [
+      { perspective: 1100 },
+      { rotateY: `${interpolate(progress.value, [0, 1], [-180, 0])}deg` },
+    ],
+    opacity: progress.value >= 0.5 ? 1 : 0,
+    backfaceVisibility: "hidden",
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+  }));
+
+  return (
+    <Animated.View style={[{ position: "relative" }, style]}>
+      <Animated.View pointerEvents={flipped ? "none" : "auto"} style={frontStyle}>
+        {front}
+      </Animated.View>
+      <Animated.View pointerEvents={flipped ? "auto" : "none"} style={backStyle}>
+        {back}
+      </Animated.View>
+    </Animated.View>
+  );
+}

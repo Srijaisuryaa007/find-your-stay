@@ -20,7 +20,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { ParallaxHero, SpringPressable } from "@/components/motion";
+import { FlipCard3D, ParallaxHero, SpringPressable } from "@/components/motion";
 import { StayFinderLoader3D } from "@/components/stayfinder-loader-3d";
 import {
   ThermalReceiptPrinter,
@@ -67,6 +67,7 @@ export default function ListingDetailScreen() {
   const [selectedDateIdx, setSelectedDateIdx] = useState(1);
   const [selectedSlot, setSelectedSlot] = useState("5:00 PM");
   const [splitCount, setSplitCount] = useState<1 | 2 | 3>(1);
+  const [costFlipped, setCostFlipped] = useState(false);
   const [seekerName, setSeekerName] = useState(user?.name ?? "");
   const [seekerPhone, setSeekerPhone] = useState(user?.phone ?? "");
   const [message, setMessage] = useState("Hi, is this room still vacant?");
@@ -601,46 +602,59 @@ export default function ListingDetailScreen() {
             ) : null}
           </View>
 
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: c.card, borderColor: c.borderSoft, shadowColor: c.aubergine },
-            ]}
-          >
-            <View
-              style={{
-                flexDirection: "row",
-                flexWrap: "wrap",
-                alignItems: "center",
-                justifyContent: "space-between",
-                rowGap: 6,
-                columnGap: 8,
-                marginBottom: 12,
-              }}
-            >
-              <Text
-                style={[styles.sectionTitle, { color: c.text, marginBottom: 0, flexShrink: 1 }]}
-              >
-                True Cost &amp; Deposit X-Ray
-              </Text>
+          <FlipCard3D
+            flipped={costFlipped}
+            front={
               <View
                 style={[
-                  styles.badge,
-                  { backgroundColor: depositFairness.bg, alignSelf: "flex-start", flexShrink: 0 },
+                  styles.card,
+                  { backgroundColor: c.card, borderColor: c.borderSoft, shadowColor: c.aubergine },
                 ]}
               >
-                <Text
+                <View
                   style={{
-                    color: depositFairness.text,
-                    fontFamily: FONT_FAMILY.bold,
-                    fontSize: 11,
-                    fontVariant: ["tabular-nums"],
+                    flexDirection: "row",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    rowGap: 6,
+                    columnGap: 8,
+                    marginBottom: 12,
                   }}
                 >
-                  {depositFairness.label} · {depositRatio.toFixed(1)}x
-                </Text>
-              </View>
-            </View>
+                  <Text
+                    style={[styles.sectionTitle, { color: c.text, marginBottom: 0, flexShrink: 1 }]}
+                  >
+                    True Cost &amp; Deposit X-Ray
+                  </Text>
+                  <SpringPressable
+                    haptic
+                    onPress={() => setCostFlipped(true)}
+                    style={[
+                      styles.badge,
+                      {
+                        backgroundColor: depositFairness.bg,
+                        alignSelf: "flex-start",
+                        flexShrink: 0,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 4,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        color: depositFairness.text,
+                        fontFamily: FONT_FAMILY.bold,
+                        fontSize: 11,
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {depositFairness.label} · {depositRatio.toFixed(1)}x
+                    </Text>
+                    <Ionicons name="sync-outline" size={12} color={depositFairness.text} />
+                  </SpringPressable>
+                </View>
 
             <View
               style={{
@@ -727,14 +741,76 @@ export default function ListingDetailScreen() {
                   ₹{monthlyPerPerson.toLocaleString("en-IN")}/mo
                 </Text>
               </View>
-              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <Text style={{ color: c.textMuted, fontSize: 12 }}>Move-In Cash (Rent + Deposit)</Text>
-                <Text style={{ color: c.goldDark, fontSize: 13, fontWeight: "700" }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                <Text style={{ flex: 1, fontFamily: FONT_FAMILY.regular, color: c.textMuted, fontSize: 12 }}>
+                  Move-In Cash (Rent + Deposit)
+                </Text>
+                <Text style={{ flexShrink: 0, fontFamily: FONT_FAMILY.bold, color: c.goldDark, fontSize: 13, fontVariant: ["tabular-nums"] }}>
                   ₹{moveInPerPerson.toLocaleString("en-IN")}
                 </Text>
               </View>
             </View>
           </View>
+            }
+            back={
+              <View
+                style={[
+                  styles.card,
+                  {
+                    backgroundColor: c.aubergine,
+                    borderColor: c.aubergineLight,
+                    shadowColor: c.aubergineDark,
+                    gap: 10,
+                  },
+                ]}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                  <Text style={[styles.sectionTitle, { color: "#FFFFFF", marginBottom: 0, flexShrink: 1 }]}>
+                    Deposit Protection Guide
+                  </Text>
+                  <SpringPressable
+                    haptic
+                    onPress={() => setCostFlipped(false)}
+                    style={[
+                      styles.badge,
+                      {
+                        backgroundColor: "rgba(255,255,255,0.14)",
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 4,
+                      },
+                    ]}
+                  >
+                    <Ionicons name="sync-outline" size={12} color={c.gold} />
+                    <Text style={{ color: "#FFFFFF", fontFamily: FONT_FAMILY.semiBold, fontSize: 11 }}>
+                      Flip Back
+                    </Text>
+                  </SpringPressable>
+                </View>
+                <Text style={{ fontFamily: FONT_FAMILY.regular, color: c.headerSubtle, fontSize: 12.5, lineHeight: 19 }}>
+                  Standard deposits in {listing.city} are 1–2× monthly rent. This listing is{" "}
+                  <Text style={{ fontFamily: FONT_FAMILY.bold, color: c.gold }}>
+                    {depositRatio.toFixed(1)}× rent
+                  </Text>{" "}
+                  (₹{listing.deposit.toLocaleString("en-IN")}).
+                </Text>
+                <View style={{ gap: 6, marginTop: 2 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Ionicons name="shield-checkmark-outline" size={15} color="#10B981" />
+                    <Text style={{ flex: 1, fontFamily: FONT_FAMILY.medium, color: "#EDEBF0", fontSize: 12 }}>
+                      Always pay only after visiting &amp; owner approval
+                    </Text>
+                  </View>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Ionicons name="receipt-outline" size={15} color={c.gold} />
+                    <Text style={{ flex: 1, fontFamily: FONT_FAMILY.medium, color: "#EDEBF0", fontSize: 12 }}>
+                      Digital thermal receipt saved automatically in your profile
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            }
+          />
 
           <View
             style={[
