@@ -42,7 +42,7 @@ export function PostLoginLoader({ role, onDone }: PostLoginLoaderProps) {
   return (
     <View style={[styles.container, { backgroundColor: c.aubergine }]}>
       <StayFinderLogoAssemble
-        size={92}
+        size={148}
         showWordmark
         layout="stack"
         variant="light"

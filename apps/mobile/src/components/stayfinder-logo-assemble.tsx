@@ -6,13 +6,75 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
-  withSpring,
+  withRepeat,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated";
 import { DISPLAY_FONT, FONT_FAMILY, useAppColors } from "@/theme/tokens";
 
+const LOGO_FRAMES = [
+  require("../../assets/logo_3d_frames/frame_00.webp"),
+  require("../../assets/logo_3d_frames/frame_01.webp"),
+  require("../../assets/logo_3d_frames/frame_02.webp"),
+  require("../../assets/logo_3d_frames/frame_03.webp"),
+  require("../../assets/logo_3d_frames/frame_04.webp"),
+  require("../../assets/logo_3d_frames/frame_05.webp"),
+  require("../../assets/logo_3d_frames/frame_06.webp"),
+  require("../../assets/logo_3d_frames/frame_07.webp"),
+  require("../../assets/logo_3d_frames/frame_08.webp"),
+  require("../../assets/logo_3d_frames/frame_09.webp"),
+  require("../../assets/logo_3d_frames/frame_10.webp"),
+  require("../../assets/logo_3d_frames/frame_11.webp"),
+  require("../../assets/logo_3d_frames/frame_12.webp"),
+  require("../../assets/logo_3d_frames/frame_13.webp"),
+  require("../../assets/logo_3d_frames/frame_14.webp"),
+  require("../../assets/logo_3d_frames/frame_15.webp"),
+  require("../../assets/logo_3d_frames/frame_16.webp"),
+  require("../../assets/logo_3d_frames/frame_17.webp"),
+  require("../../assets/logo_3d_frames/frame_18.webp"),
+  require("../../assets/logo_3d_frames/frame_19.webp"),
+  require("../../assets/logo_3d_frames/frame_20.webp"),
+  require("../../assets/logo_3d_frames/frame_21.webp"),
+  require("../../assets/logo_3d_frames/frame_22.webp"),
+  require("../../assets/logo_3d_frames/frame_23.webp"),
+  require("../../assets/logo_3d_frames/frame_24.webp"),
+  require("../../assets/logo_3d_frames/frame_25.webp"),
+  require("../../assets/logo_3d_frames/frame_26.webp"),
+  require("../../assets/logo_3d_frames/frame_27.webp"),
+];
+
+const FRAME_COUNT = LOGO_FRAMES.length;
+const ASSEMBLE_MS = 1350;
+const WORDMARK = "StayFinder".split("");
+
+const LogoFrame = React.memo(function LogoFrame({
+  src,
+  index,
+  progress,
+  size,
+}: {
+  src: number;
+  index: number;
+  progress: SharedValue<number>;
+  size: number;
+}) {
+  const animatedStyle = useAnimatedStyle(() => {
+    const current = Math.min(FRAME_COUNT - 1, Math.max(0, Math.floor(progress.value)));
+    return { opacity: current === index ? 1 : 0 };
+  });
+
+  return (
+    <Animated.Image
+      source={src}
+      resizeMode="contain"
+      fadeDuration={0}
+      style={[styles.frame, { width: size, height: size }, animatedStyle]}
+    />
+  );
+});
+
 interface StayFinderLogoAssembleProps {
-  /** Emblem box size in px (default 76 for splash, 40 for headers) */
+  /** Rendered 3D medallion size in px */
   size?: number;
   /** Show the animated "StayFinder" wordmark beside or below the emblem */
   showWordmark?: boolean;
@@ -26,16 +88,14 @@ interface StayFinderLogoAssembleProps {
   subtitle?: string;
 }
 
-const WORDMARK = "StayFinder".split("");
-
 /**
- * Spotify-style logo assembly animation:
- * 5 segregated geometric pieces fly in from offset angles and magnetize together
- * with spring physics to form the StayFinder roof + doorway emblem, followed by
- * a brass light-sheen sweep and staggered letter-by-letter wordmark reveal.
+ * Blender 5.2 Cycles-rendered 3D StayFinder emblem assembly:
+ * Plays a 28-frame transparent RGBA WebP sequence on the native UI thread,
+ * settling on the final brushed-brass & obsidian medallion with a gentle float,
+ * paired with a staggered Plus Jakarta Sans wordmark reveal.
  */
 export function StayFinderLogoAssemble({
-  size = 76,
+  size = 112,
   showWordmark = true,
   layout = "stack",
   variant = "dark",
@@ -43,220 +103,48 @@ export function StayFinderLogoAssemble({
   subtitle,
 }: StayFinderLogoAssembleProps) {
   const c = useAppColors();
-
-  // Individual piece progress values (0 = segregated/scattered, 1 = assembled)
-  const pLeftRoof = useSharedValue(0);
-  const pRightRoof = useSharedValue(0);
-  const pLeftPillar = useSharedValue(0);
-  const pRightPillar = useSharedValue(0);
-  const pDoorDot = useSharedValue(0);
-  const pBadgeGlow = useSharedValue(0);
-  const pSheen = useSharedValue(-1);
+  const progress = useSharedValue(0);
+  const floatVal = useSharedValue(0);
   const pWord = useSharedValue(0);
 
   useEffect(() => {
-    pLeftRoof.value = 0;
-    pRightRoof.value = 0;
-    pLeftPillar.value = 0;
-    pRightPillar.value = 0;
-    pDoorDot.value = 0;
-    pBadgeGlow.value = 0;
-    pSheen.value = -1;
+    progress.value = 0;
     pWord.value = 0;
-
-    const springCfg = { damping: 14, stiffness: 190, mass: 0.9 };
-    const snapCfg = { damping: 13, stiffness: 260, mass: 0.75 };
-
-    pLeftPillar.value = withDelay(60, withSpring(1, springCfg));
-    pRightPillar.value = withDelay(130, withSpring(1, springCfg));
-    pLeftRoof.value = withDelay(220, withSpring(1, springCfg));
-    pRightRoof.value = withDelay(300, withSpring(1, springCfg));
-    pDoorDot.value = withDelay(440, withSpring(1, snapCfg));
-    pBadgeGlow.value = withDelay(480, withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }));
-    pSheen.value = withDelay(680, withTiming(1.4, { duration: 680, easing: Easing.inOut(Easing.cubic) }));
-    pWord.value = withDelay(480, withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }));
-  }, [playKey, pLeftRoof, pRightRoof, pLeftPillar, pRightPillar, pDoorDot, pBadgeGlow, pSheen, pWord]);
+    progress.value = withTiming(FRAME_COUNT - 1, {
+      duration: ASSEMBLE_MS,
+      easing: Easing.out(Easing.cubic),
+    });
+    pWord.value = withDelay(
+      420,
+      withTiming(1, { duration: 560, easing: Easing.out(Easing.cubic) }),
+    );
+    floatVal.value = withRepeat(
+      withTiming(1, { duration: 2400, easing: Easing.inOut(Easing.sin) }),
+      -1,
+      true,
+    );
+  }, [playKey, progress, pWord, floatVal]);
 
   const ink = variant === "light" ? "#FFFFFF" : c.aubergine;
   const gold = c.gold;
-  const badgeBg = variant === "light" ? "rgba(255,255,255,0.12)" : "#F4F1F8";
-  const badgeBorder = variant === "light" ? "rgba(255,255,255,0.22)" : c.border;
 
-  const s = size / 76;
-  const stroke = Math.max(4, Math.round(7.5 * s));
-  const spread = 34 * s;
-
-  const leftPillarStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(pLeftPillar.value, [0, 0.25, 1], [0, 1, 1]),
-    transform: [
-      { translateX: interpolate(pLeftPillar.value, [0, 1], [-spread, 0]) },
-      { translateY: interpolate(pLeftPillar.value, [0, 1], [spread * 0.7, 0]) },
-      { rotate: `${interpolate(pLeftPillar.value, [0, 1], [-38, 0])}deg` },
-      { scale: interpolate(pLeftPillar.value, [0, 1], [0.7, 1]) },
-    ],
+  const floatStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: layout === "stack" ? -3 + floatVal.value * 6 : 0 }],
   }));
-
-  const rightPillarStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(pRightPillar.value, [0, 0.25, 1], [0, 1, 1]),
-    transform: [
-      { translateX: interpolate(pRightPillar.value, [0, 1], [spread, 0]) },
-      { translateY: interpolate(pRightPillar.value, [0, 1], [spread * 0.65, 0]) },
-      { rotate: `${interpolate(pRightPillar.value, [0, 1], [38, 0])}deg` },
-      { scale: interpolate(pRightPillar.value, [0, 1], [0.7, 1]) },
-    ],
-  }));
-
-  const leftRoofStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(pLeftRoof.value, [0, 0.25, 1], [0, 1, 1]),
-    transform: [
-      { translateX: interpolate(pLeftRoof.value, [0, 1], [-spread * 0.9, 0]) },
-      { translateY: interpolate(pLeftRoof.value, [0, 1], [-spread * 0.85, 0]) },
-      { rotate: `${interpolate(pLeftRoof.value, [0, 1], [-44, -36])}deg` },
-      { scale: interpolate(pLeftRoof.value, [0, 1], [0.65, 1]) },
-    ],
-  }));
-
-  const rightRoofStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(pRightRoof.value, [0, 0.25, 1], [0, 1, 1]),
-    transform: [
-      { translateX: interpolate(pRightRoof.value, [0, 1], [spread * 0.9, 0]) },
-      { translateY: interpolate(pRightRoof.value, [0, 1], [-spread * 0.85, 0]) },
-      { rotate: `${interpolate(pRightRoof.value, [0, 1], [44, 36])}deg` },
-      { scale: interpolate(pRightRoof.value, [0, 1], [0.65, 1]) },
-    ],
-  }));
-
-  const dotStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(pDoorDot.value, [0, 0.3, 1], [0, 1, 1]),
-    transform: [
-      { translateY: interpolate(pDoorDot.value, [0, 1], [20 * s, 0]) },
-      { scale: interpolate(pDoorDot.value, [0, 0.65, 1], [0.3, 1.22, 1]) },
-    ],
-  }));
-
-  const containerGlowStyle = useAnimatedStyle(() => ({
-    borderColor: badgeBorder,
-    transform: [{ scale: interpolate(pBadgeGlow.value, [0, 0.5, 1], [0.94, 1.03, 1]) }],
-  }));
-
-  const sheenStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: interpolate(pSheen.value, [-1, 1.4], [-size * 1.3, size * 1.4]) },
-      { rotate: "24deg" },
-    ],
-    opacity: interpolate(pSheen.value, [-1, -0.3, 0.5, 1.2, 1.4], [0, 0.45, 0.55, 0.2, 0]),
-  }));
-
-  const emblem = (
-    <Animated.View
-      style={[
-        styles.badge,
-        {
-          width: size,
-          height: size,
-          borderRadius: Math.round(size * 0.28),
-          backgroundColor: badgeBg,
-        },
-        containerGlowStyle,
-      ]}
-    >
-      {/* Left Roof Beam */}
-      <Animated.View
-        style={[
-          styles.piece,
-          {
-            width: 24 * s,
-            height: stroke,
-            borderRadius: stroke / 2,
-            backgroundColor: ink,
-            top: 23 * s,
-            left: 17 * s,
-          },
-          leftRoofStyle,
-        ]}
-      />
-      {/* Right Roof Beam */}
-      <Animated.View
-        style={[
-          styles.piece,
-          {
-            width: 24 * s,
-            height: stroke,
-            borderRadius: stroke / 2,
-            backgroundColor: ink,
-            top: 23 * s,
-            right: 17 * s,
-          },
-          rightRoofStyle,
-        ]}
-      />
-      {/* Left Pillar */}
-      <Animated.View
-        style={[
-          styles.piece,
-          {
-            width: stroke,
-            height: 24 * s,
-            borderRadius: stroke / 2,
-            backgroundColor: ink,
-            bottom: 18 * s,
-            left: 20 * s,
-          },
-          leftPillarStyle,
-        ]}
-      />
-      {/* Right Pillar */}
-      <Animated.View
-        style={[
-          styles.piece,
-          {
-            width: stroke,
-            height: 24 * s,
-            borderRadius: stroke / 2,
-            backgroundColor: ink,
-            bottom: 18 * s,
-            right: 20 * s,
-          },
-          rightPillarStyle,
-        ]}
-      />
-      {/* Center Burnished-Brass Door / Key Node */}
-      <Animated.View
-        style={[
-          styles.piece,
-          {
-            width: 11 * s,
-            height: 15 * s,
-            borderRadius: 5.5 * s,
-            backgroundColor: gold,
-            bottom: 18 * s,
-            left: (size - 11 * s) / 2,
-          },
-          dotStyle,
-        ]}
-      />
-
-      {/* Diagonal Light-Sheen Sweep */}
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.sheen,
-          {
-            width: size * 0.42,
-            height: size * 2,
-            top: -size * 0.5,
-          },
-          sheenStyle,
-        ]}
-      />
-    </Animated.View>
-  );
 
   return (
     <View style={layout === "row" ? styles.rowWrap : styles.stackWrap}>
-      {emblem}
+      <Animated.View
+        renderToHardwareTextureAndroid
+        style={[{ width: size, height: size }, styles.emblemWrap, floatStyle]}
+      >
+        {LOGO_FRAMES.map((src, idx) => (
+          <LogoFrame key={idx} src={src} index={idx} progress={progress} size={size} />
+        ))}
+      </Animated.View>
+
       {showWordmark ? (
-        <View style={layout === "row" ? undefined : { alignItems: "center", marginTop: 14 }}>
+        <View style={layout === "row" ? undefined : { alignItems: "center", marginTop: 10 }}>
           <View style={styles.wordRow}>
             {WORDMARK.map((ch, idx) => (
               <WordmarkChar
@@ -265,7 +153,7 @@ export function StayFinderLogoAssemble({
                 index={idx}
                 progress={pWord}
                 color={idx >= 4 ? gold : ink}
-                fontSize={layout === "row" ? 20 : 28}
+                fontSize={layout === "row" ? 20 : 29}
               />
             ))}
           </View>
@@ -273,7 +161,7 @@ export function StayFinderLogoAssemble({
             <Animated.Text
               style={[
                 styles.subtitle,
-                { color: variant === "light" ? "rgba(255,255,255,0.72)" : c.textMuted },
+                { color: variant === "light" ? "rgba(255,255,255,0.74)" : c.textMuted },
               ]}
             >
               {subtitle}
@@ -294,19 +182,19 @@ function WordmarkChar({
 }: {
   char: string;
   index: number;
-  progress: ReturnType<typeof useSharedValue<number>>;
+  progress: SharedValue<number>;
   color: string;
   fontSize: number;
 }) {
   const style = useAnimatedStyle(() => {
-    const start = index * 0.06;
+    const start = index * 0.055;
     const end = Math.min(start + 0.36, 1);
     const t = interpolate(progress.value, [start, end], [0, 1], "clamp");
     return {
       opacity: t,
       transform: [
-        { translateY: interpolate(t, [0, 1], [12, 0]) },
-        { scale: interpolate(t, [0, 1], [0.85, 1]) },
+        { translateY: interpolate(t, [0, 1], [10, 0]) },
+        { scale: interpolate(t, [0, 1], [0.88, 1]) },
       ],
     };
   });
@@ -318,7 +206,7 @@ function WordmarkChar({
           fontFamily: DISPLAY_FONT.extraBold,
           fontSize,
           color,
-          letterSpacing: -0.7,
+          letterSpacing: -0.75,
         },
         style,
       ]}
@@ -336,21 +224,17 @@ const styles = StyleSheet.create({
   rowWrap: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 8,
   },
-  badge: {
-    borderWidth: 1,
-    overflow: "hidden",
+  emblemWrap: {
     position: "relative",
     alignItems: "center",
     justifyContent: "center",
   },
-  piece: {
+  frame: {
     position: "absolute",
-  },
-  sheen: {
-    position: "absolute",
-    backgroundColor: "rgba(255, 255, 255, 0.38)",
+    top: 0,
+    left: 0,
   },
   wordRow: {
     flexDirection: "row",
@@ -358,7 +242,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: FONT_FAMILY.medium,
-    fontSize: 13,
+    fontSize: 13.5,
     marginTop: 4,
     letterSpacing: 0.1,
   },

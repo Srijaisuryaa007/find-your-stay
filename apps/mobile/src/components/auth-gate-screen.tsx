@@ -364,7 +364,7 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
       >
         <View style={styles.heroTopRow}>
           <StayFinderLogoAssemble
-            size={36}
+            size={44}
             showWordmark
             layout="row"
             variant="light"
