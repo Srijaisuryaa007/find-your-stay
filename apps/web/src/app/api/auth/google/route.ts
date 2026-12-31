@@ -196,7 +196,11 @@ export async function POST(req: Request) {
         role: user.role,
       },
     });
-  } catch {
-    return NextResponse.json({ error: "Google sign-in failed" }, { status: 500 });
+  } catch (err) {
+    console.error("Google sign-in error:", err);
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Google sign-in failed" },
+      { status: 500 },
+    );
   }
 }

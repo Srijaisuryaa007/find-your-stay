@@ -30,7 +30,8 @@ export async function GET(req: Request) {
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const clientSecret =
+    process.env.GOOGLE_WEB_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET;
   if (!clientSecret) {
     return NextResponse.redirect(
       `${redirectTo}#error=${encodeURIComponent("GOOGLE_CLIENT_SECRET is not configured on the server")}`,
