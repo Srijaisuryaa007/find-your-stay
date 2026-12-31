@@ -12,23 +12,37 @@ const GoogleVerifySchema = z.object({
   mode: z.enum(["signin", "signup"]).default("signup"),
 });
 
-export async function GET(req: Request) {
-  const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/+$/, "");
-  if (!supabaseUrl) {
-    return NextResponse.json(
-      { error: "Supabase URL is not configured on the server" },
-      { status: 500 },
-    );
-  }
+const DEFAULT_GOOGLE_CLIENT_ID =
+  "648921591929-s7dvoiae3660tg1j5a7rb9unior5j15r.apps.googleusercontent.com";
 
+export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const redirectTo = searchParams.get("redirectTo") ?? "";
   if (!redirectTo) {
     return NextResponse.json({ error: "redirectTo is required" }, { status: 400 });
   }
 
-  const url = `${supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
-  return NextResponse.json({ url });
+  // Primary: Direct Google OAuth 2.0 via our callback (no Supabase required)
+  const clientId = process.env.GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID;
+  const reqUrl = new URL(req.url);
+  const origin =
+    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "") ||
+    `${reqUrl.protocol}//${reqUrl.host}`;
+  const callbackUri = `${origin}/api/auth/google/callback`;
+  const state = Buffer.from(redirectTo, "utf8").toString("base64url");
+
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: callbackUri,
+    response_type: "code",
+    scope: "openid email profile",
+    prompt: "select_account",
+    state,
+  });
+
+  return NextResponse.json({
+    url: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`,
+  });
 }
 
 export async function POST(req: Request) {
@@ -46,9 +60,12 @@ export async function POST(req: Request) {
     let displayName: string | undefined;
     let avatar: string | undefined;
 
-    if (parsed.data.idToken) {
+    // Accept either idToken or accessToken (when coming from our direct Google OAuth callback, accessToken holds the Google id_token)
+    const jwtCandidate = parsed.data.idToken ?? (parsed.data.accessToken?.split(".").length === 3 ? parsed.data.accessToken : undefined);
+
+    if (jwtCandidate) {
       const infoRes = await fetch(
-        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(parsed.data.idToken)}`,
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(jwtCandidate)}`,
       );
       if (!infoRes.ok) {
         return NextResponse.json(
@@ -64,8 +81,8 @@ export async function POST(req: Request) {
         picture?: string;
       };
 
-      const expectedClientId = process.env.GOOGLE_CLIENT_ID;
-      if (expectedClientId && tokenInfo.aud !== expectedClientId) {
+      const expectedClientId = process.env.GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID;
+      if (tokenInfo.aud !== expectedClientId) {
         return NextResponse.json(
           { error: "Google token audience mismatch" },
           { status: 401 },
