@@ -12,18 +12,13 @@ function authHeaders(extra?: Record<string, string>): Record<string, string> {
   };
 }
 
+const PRODUCTION_API_URL = "https://find-your-stay.amplify.app";
+
 function getApiBaseUrl(): string {
   const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
   if (envUrl) return envUrl.replace(/\/+$/, "");
 
-  const hostUri = Constants.expoConfig?.hostUri ?? Constants.expoGoConfig?.debuggerHost;
-  if (hostUri) {
-    const host = hostUri.split(":")[0];
-    if (host && host !== "localhost" && host !== "127.0.0.1") {
-      return `http://${host}:3000`;
-    }
-  }
-  return Platform.OS === "android" ? "http://10.0.2.2:3000" : "http://192.168.1.140:3000";
+  return PRODUCTION_API_URL;
 }
 
 export const API_BASE_URL = getApiBaseUrl();
