@@ -16,10 +16,12 @@ import { Image } from "expo-image";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HUBS, type SeedListingRecord } from "@stayfinder/db/seed-catalog";
 import { ListingCard } from "@/components/listing-card";
 import { SpringPressable } from "@/components/motion";
 import { ScreenHeader } from "@/components/screen-header";
+import { AppButton } from "@/components/ui/app-button";
 import { LocationPin3D } from "@/components/ui/webp-loop-3d";
 import { RoomSkeletonCard } from "@/components/ui/skeleton-card";
 import {
@@ -55,6 +57,7 @@ const PROPERTY_TYPES: { key: SeedListingRecord["type"] | ""; label: string }[] =
 
 export default function ExploreScreen() {
   const c = useAppColors();
+  const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const tabBarScroll = useTabBarScroll();
   const filters = useAppStore((s) => s.filters);
@@ -256,25 +259,27 @@ export default function ExploreScreen() {
             </Pressable>
           </View>
 
-          <Pressable
+          <SpringPressable
+            haptic
+            scaleTo={0.94}
             onPress={() => setFilterOpen(true)}
             accessibilityLabel="Open filters"
             style={[
               styles.headerFilterBtn,
               {
-                backgroundColor: activeFilterCount > 0 ? c.gold : "rgba(255,255,255,0.12)",
+                backgroundColor: activeFilterCount > 0 ? c.gold : "rgba(255,255,255,0.14)",
                 borderWidth: 1,
-                borderColor: activeFilterCount > 0 ? c.gold : "rgba(255,255,255,0.16)",
+                borderColor: activeFilterCount > 0 ? "#EBB036" : "rgba(255,255,255,0.22)",
               },
             ]}
           >
-            <Ionicons name="options-outline" size={18} color="#FFFFFF" />
+            <Ionicons name="options-outline" size={19} color="#FFFFFF" />
             {activeFilterCount > 0 ? (
               <View style={[styles.headerFilterBadge, { backgroundColor: c.aubergine }]}>
                 <Text style={styles.countBadgeText}>{activeFilterCount}</Text>
               </View>
             ) : null}
-          </Pressable>
+          </SpringPressable>
         </View>
       </ScreenHeader>
 
@@ -738,10 +743,29 @@ export default function ExploreScreen() {
         <View style={styles.modalBackdrop}>
           <View style={[styles.sheet, { backgroundColor: c.card, borderColor: c.borderSoft }]}>
             <View style={styles.sheetHeader}>
-              <Text style={[styles.sheetTitle, { color: c.text }]}>Filter Rooms</Text>
-              <Pressable onPress={() => setFilterOpen(false)}>
-                <Ionicons name="close" size={22} color={c.textMuted} />
-              </Pressable>
+              <View>
+                <Text style={[styles.sheetTitle, { color: c.text }]}>Filter Rooms</Text>
+                {activeFilterCount > 0 ? (
+                  <Text style={{ fontFamily: FONT_FAMILY.medium, fontSize: 12, color: c.goldDark, marginTop: 2 }}>
+                    {activeFilterCount} active {activeFilterCount === 1 ? "filter" : "filters"}
+                  </Text>
+                ) : null}
+              </View>
+              <SpringPressable
+                haptic
+                onPress={() => setFilterOpen(false)}
+                accessibilityLabel="Close filters"
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 17,
+                  backgroundColor: c.secondaryBg,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Ionicons name="close" size={18} color={c.textMuted} />
+              </SpringPressable>
             </View>
 
             <ScrollView style={{ maxHeight: 480 }} showsVerticalScrollIndicator={false}>
@@ -870,24 +894,27 @@ export default function ExploreScreen() {
               ))}
             </ScrollView>
 
-            <View style={styles.sheetFooter}>
-              <Pressable
+            <View style={[styles.sheetFooter, { paddingBottom: Math.max(insets.bottom, 6) }]}>
+              <AppButton
+                label="Reset"
+                variant="secondary"
+                size="lg"
+                leftIcon="refresh-outline"
                 onPress={() => {
                   handleResetAll();
                   setFilterOpen(false);
                 }}
-                style={[styles.footerBtn, { borderColor: c.border, borderWidth: 1 }]}
-              >
-                <Text style={{ color: c.text, fontWeight: "600" }}>Reset</Text>
-              </Pressable>
-              <Pressable
+                style={{ paddingHorizontal: 18 }}
+              />
+              <AppButton
+                label={`Show ${data?.total ?? 0} Rooms`}
+                variant="primary"
+                size="lg"
+                shimmer
+                rightIcon="arrow-forward"
                 onPress={() => setFilterOpen(false)}
-                style={[styles.footerBtn, { backgroundColor: c.aubergine, flex: 1 }]}
-              >
-                <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>
-                  Show {data?.total ?? 0} Rooms
-                </Text>
-              </Pressable>
+                style={{ flex: 1 }}
+              />
             </View>
           </View>
         </View>
@@ -979,8 +1006,8 @@ const styles = StyleSheet.create({
     paddingTop: 14,
   },
   headerFilterBtn: {
-    width: 44,
-    height: 44,
+    width: 46,
+    height: 46,
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
@@ -990,9 +1017,11 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -4,
     right: -4,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
+    minWidth: 19,
+    height: 19,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 4,
