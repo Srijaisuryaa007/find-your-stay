@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db, eq, leadMessages, leads, properties, users } from "@stayfinder/db";
 import { verifySessionToken } from "@/server/auth-session";
+import { notifyUserPush } from "@/server/push";
 
 const MessageSchema = z.object({
   body: z.string().trim().min(1, "Message cannot be empty").max(1000),
@@ -134,6 +135,14 @@ export async function POST(
     .update(leads)
     .set({ lastMessageAt: new Date() })
     .where(eq(leads.id, id));
+
+  const recipientId = senderRole === "owner" ? lead.seekerId : propRows[0]?.ownerId;
+  void notifyUserPush({
+    userId: recipientId,
+    title: `New message from ${senderName}`,
+    body: parsed.data.body,
+    data: { type: "chat_message", leadId: id, propertyId: lead.propertyId },
+  });
 
   const m = inserted[0]!;
   return NextResponse.json(

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
@@ -20,6 +20,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthGateScreen } from "@/components/auth-gate-screen";
 import { PostLoginLoader } from "@/components/post-login-loader";
 import { AppAlertHost } from "@/components/ui/app-alert";
+import { registerPushTokenIfAvailable } from "@/services/push";
 import { useAppStore } from "@/stores/app-store";
 import { FONT_FAMILY, useAppColors } from "@/theme/tokens";
 
@@ -55,6 +56,12 @@ export default function RootLayout() {
   );
 
   const isAuthenticated = Boolean(user && authToken);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      void registerPushTokenIfAvailable();
+    }
+  }, [isAuthenticated, user?.id]);
 
   return (
     <SafeAreaProvider>

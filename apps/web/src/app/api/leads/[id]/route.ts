@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auditLogs, db, eq, leadMessages, leads, properties } from "@stayfinder/db";
 import { verifySessionToken } from "@/server/auth-session";
+import { notifyUserPush } from "@/server/push";
 import { updateLeadStatus, verifyLeadVisitCode } from "@/server/listings-service";
 
 const PatchLeadSchema = z.object({
@@ -104,6 +105,12 @@ export async function PATCH(
       senderName: "StayFinder",
       body: `Proposed visit slot: ${parsed.data.proposedSlot}. Both sides must confirm.`,
     });
+    void notifyUserPush({
+      userId: existing.seekerId,
+      title: "Visit Time Proposed",
+      body: `Owner suggested: ${parsed.data.proposedSlot}. Open chat to confirm.`,
+      data: { type: "visit_slot", leadId: id, propertyId: existing.propertyId },
+    });
     return NextResponse.json({ ok: true, status: "visit_scheduled", proposedSlot: parsed.data.proposedSlot });
   }
 
@@ -157,6 +164,12 @@ export async function PATCH(
       senderName: "StayFinder",
       body: "Owner approved your application! One bed is held for 24 hours. Contact details and Book & Pay are now unlocked.",
     });
+    void notifyUserPush({
+      userId: existing.seekerId,
+      title: "Visit Approved · Payment Unlocked",
+      body: "The owner approved your request! A bed is held for you for 24 hours.",
+      data: { type: "lead_approved", leadId: id, propertyId: existing.propertyId },
+    });
     return NextResponse.json({ ok: true, status: "approved", holdExpiresAt: holdExpiresAt.toISOString() });
   }
 
@@ -208,6 +221,18 @@ export async function PATCH(
         parsed.data.status === "approved"
           ? "Owner approved your application! Contact details and Book & Pay are now unlocked (24h bed hold)."
           : `This inquiry ticket is now ${parsed.data.status} and read-only.`,
+    });
+    void notifyUserPush({
+      userId: existing.seekerId,
+      title:
+        parsed.data.status === "approved"
+          ? "Visit Approved · Payment Unlocked"
+          : "Visit Request Updated",
+      body:
+        parsed.data.status === "approved"
+          ? "Contact details and Book & Pay are now unlocked (24h bed hold)."
+          : `Your inquiry ticket is now ${parsed.data.status}.`,
+      data: { type: "lead_status", leadId: lead.id, status: parsed.data.status },
     });
   }
   return NextResponse.json({ lead });

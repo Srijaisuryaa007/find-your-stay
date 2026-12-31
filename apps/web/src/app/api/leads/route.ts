@@ -11,6 +11,7 @@ import {
 } from "@/server/listings-service";
 import { checkRateLimit } from "@/server/rate-limit";
 import { enqueueJob } from "@/server/queues";
+import { notifyUserPush } from "@/server/push";
 
 const LeadRequestSchema = CreateLeadSchema.extend({
   seekerName: z.string().trim().min(2).max(80).default("Interested Seeker"),
@@ -81,6 +82,13 @@ export async function POST(req: Request) {
       seekerName: lead.seekerName,
       seekerPhone: lead.seekerPhone,
       message: lead.message,
+    });
+
+    void notifyUserPush({
+      userId: listing.ownerId,
+      title: "New Visit Request",
+      body: `${lead.seekerName} wants to visit ${listing.title}`,
+      data: { type: "lead_created", leadId: lead.id, propertyId: listing.id },
     });
 
     return NextResponse.json({ lead }, { status: 201 });

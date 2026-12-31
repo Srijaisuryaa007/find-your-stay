@@ -838,3 +838,17 @@ export async function fetchCommuteApi(id: string, hub?: string): Promise<Commute
   const data = (await res.json()) as { estimates?: CommuteEstimate[] };
   return data.estimates ?? [];
 }
+
+export async function registerPushTokenApi(
+  token: string,
+  platform: "android" | "ios" | "web" | "unknown",
+): Promise<void> {
+  const res = await fetchWithTimeout(`${API_BASE_URL}/api/push/register`, {
+    method: "POST",
+    headers: authHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ token, platform }),
+  });
+  if (!res.ok) {
+    throw new Error("Could not register push token");
+  }
+}
