@@ -44,7 +44,7 @@ const LOGO_FRAMES = [
 ];
 
 const FRAME_COUNT = LOGO_FRAMES.length;
-const ASSEMBLE_MS = 1350;
+const LOOP_MS = 3200;
 const WORDMARK = "StayFinder".split("");
 
 const LogoFrame = React.memo(function LogoFrame({
@@ -59,7 +59,7 @@ const LogoFrame = React.memo(function LogoFrame({
   size: number;
 }) {
   const animatedStyle = useAnimatedStyle(() => {
-    const current = Math.min(FRAME_COUNT - 1, Math.max(0, Math.floor(progress.value)));
+    const current = Math.floor(progress.value) % FRAME_COUNT;
     return { opacity: current === index ? 1 : 0 };
   });
 
@@ -110,10 +110,14 @@ export function StayFinderLogoAssemble({
   useEffect(() => {
     progress.value = 0;
     pWord.value = 0;
-    progress.value = withTiming(FRAME_COUNT - 1, {
-      duration: ASSEMBLE_MS,
-      easing: Easing.out(Easing.cubic),
-    });
+    progress.value = withRepeat(
+      withTiming(FRAME_COUNT, {
+        duration: LOOP_MS,
+        easing: Easing.linear,
+      }),
+      -1,
+      false,
+    );
     pWord.value = withDelay(
       420,
       withTiming(1, { duration: 560, easing: Easing.out(Easing.cubic) }),
