@@ -220,14 +220,14 @@ cam_obj.rotation_euler = (math.radians(90), 0, 0)
 scene.collection.objects.link(cam_obj)
 scene.camera = cam_obj
 
-# Cycles transparent RGBA WebP export
+# Cycles transparent RGBA WebP export (60 frames for true 60fps playback)
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
-scene.cycles.samples = 24
+scene.cycles.samples = 16
 scene.cycles.use_denoising = True
 scene.cycles.denoiser = "OPENIMAGEDENOISE"
-scene.render.resolution_x = 448
-scene.render.resolution_y = 448
+scene.render.resolution_x = 360
+scene.render.resolution_y = 360
 scene.render.film_transparent = True
 
 img_s = scene.render.image_settings
@@ -235,12 +235,12 @@ if hasattr(img_s, "media_type"):
     img_s.media_type = "IMAGE"
 img_s.file_format = "WEBP"
 img_s.color_mode = "RGBA"
-img_s.quality = 86
+img_s.quality = 76
 
 out_dir = os.path.join("c:", os.sep, "ds", "civic", "stayfinder", "apps", "mobile", "assets", "logo_3d_frames")
 os.makedirs(out_dir, exist_ok=True)
 
-total = 28
+total = 60
 for i in range(total):
     t = i / float(total)
     ang = 2 * math.pi * t
@@ -256,4 +256,4 @@ for i in range(total):
 
 blend_path = os.path.join("c:", os.sep, "ds", "civic", "stayfinder", "blender", "stayfinder_logo_3d.blend")
 bpy.ops.wm.save_as_mainfile(filepath=blend_path)
-print("DONE rendering 28 minimalist sculptural 3D StayFinder logo WebP frames ->", out_dir)
+print("DONE rendering 60fps minimalist sculptural 3D StayFinder logo WebP frames ->", out_dir)

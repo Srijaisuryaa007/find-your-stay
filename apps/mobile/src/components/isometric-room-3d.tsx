@@ -37,7 +37,7 @@ const HERO_FRAMES = [
 ];
 
 const FRAME_COUNT = HERO_FRAMES.length;
-const LOOP_MS = 2800;
+const LOOP_MS = 1600;
 
 const HeroFrame = React.memo(function HeroFrame({
   src,

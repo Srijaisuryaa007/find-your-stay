@@ -37,7 +37,7 @@ const KEY_FRAMES = [
 ];
 
 const FRAME_COUNT = KEY_FRAMES.length;
-const LOOP_MS = 2200;
+const LOOP_MS = 1350;
 
 const KeyFrame = React.memo(function KeyFrame({
   src,

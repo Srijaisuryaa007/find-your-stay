@@ -136,15 +136,15 @@ function WebPLoop3D({
 }
 
 export function EmptySaved3D({ size = 128 }: { size?: number }) {
-  return <WebPLoop3D frames={SAVED_FRAMES} size={size} loopMs={2600} />;
+  return <WebPLoop3D frames={SAVED_FRAMES} size={size} loopMs={1600} />;
 }
 
 export function EmptyLeads3D({ size = 132 }: { size?: number }) {
-  return <WebPLoop3D frames={LEADS_FRAMES} size={size} loopMs={2800} />;
+  return <WebPLoop3D frames={LEADS_FRAMES} size={size} loopMs={1750} />;
 }
 
 export function LocationPin3D({ size = 28 }: { size?: number }) {
-  return <WebPLoop3D frames={PIN_FRAMES} size={size} loopMs={2400} />;
+  return <WebPLoop3D frames={PIN_FRAMES} size={size} loopMs={1400} />;
 }
 
 const styles = StyleSheet.create({

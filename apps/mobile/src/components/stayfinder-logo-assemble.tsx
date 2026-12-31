@@ -41,10 +41,42 @@ const LOGO_FRAMES = [
   require("../../assets/logo_3d_frames/frame_25.webp"),
   require("../../assets/logo_3d_frames/frame_26.webp"),
   require("../../assets/logo_3d_frames/frame_27.webp"),
+  require("../../assets/logo_3d_frames/frame_28.webp"),
+  require("../../assets/logo_3d_frames/frame_29.webp"),
+  require("../../assets/logo_3d_frames/frame_30.webp"),
+  require("../../assets/logo_3d_frames/frame_31.webp"),
+  require("../../assets/logo_3d_frames/frame_32.webp"),
+  require("../../assets/logo_3d_frames/frame_33.webp"),
+  require("../../assets/logo_3d_frames/frame_34.webp"),
+  require("../../assets/logo_3d_frames/frame_35.webp"),
+  require("../../assets/logo_3d_frames/frame_36.webp"),
+  require("../../assets/logo_3d_frames/frame_37.webp"),
+  require("../../assets/logo_3d_frames/frame_38.webp"),
+  require("../../assets/logo_3d_frames/frame_39.webp"),
+  require("../../assets/logo_3d_frames/frame_40.webp"),
+  require("../../assets/logo_3d_frames/frame_41.webp"),
+  require("../../assets/logo_3d_frames/frame_42.webp"),
+  require("../../assets/logo_3d_frames/frame_43.webp"),
+  require("../../assets/logo_3d_frames/frame_44.webp"),
+  require("../../assets/logo_3d_frames/frame_45.webp"),
+  require("../../assets/logo_3d_frames/frame_46.webp"),
+  require("../../assets/logo_3d_frames/frame_47.webp"),
+  require("../../assets/logo_3d_frames/frame_48.webp"),
+  require("../../assets/logo_3d_frames/frame_49.webp"),
+  require("../../assets/logo_3d_frames/frame_50.webp"),
+  require("../../assets/logo_3d_frames/frame_51.webp"),
+  require("../../assets/logo_3d_frames/frame_52.webp"),
+  require("../../assets/logo_3d_frames/frame_53.webp"),
+  require("../../assets/logo_3d_frames/frame_54.webp"),
+  require("../../assets/logo_3d_frames/frame_55.webp"),
+  require("../../assets/logo_3d_frames/frame_56.webp"),
+  require("../../assets/logo_3d_frames/frame_57.webp"),
+  require("../../assets/logo_3d_frames/frame_58.webp"),
+  require("../../assets/logo_3d_frames/frame_59.webp"),
 ];
 
 const FRAME_COUNT = LOGO_FRAMES.length;
-const LOOP_MS = 3200;
+const LOOP_MS = 1000; // 60 unique frames / 1.0s = true 60fps UI-thread playback
 const WORDMARK = "StayFinder".split("");
 
 const LogoFrame = React.memo(function LogoFrame({
@@ -89,9 +121,8 @@ interface StayFinderLogoAssembleProps {
 }
 
 /**
- * Blender 5.2 Cycles-rendered 3D StayFinder emblem assembly:
- * Plays a 28-frame transparent RGBA WebP sequence on the native UI thread,
- * settling on the final brushed-brass & obsidian medallion with a gentle float,
+ * Blender 5.2 Cycles-rendered minimalist sculptural 3D StayFinder emblem:
+ * 60 transparent RGBA WebP frames driven at true 60fps on the native UI thread,
  * paired with a staggered Plus Jakarta Sans wordmark reveal.
  */
 export function StayFinderLogoAssemble({
@@ -119,8 +150,8 @@ export function StayFinderLogoAssemble({
       false,
     );
     pWord.value = withDelay(
-      420,
-      withTiming(1, { duration: 560, easing: Easing.out(Easing.cubic) }),
+      320,
+      withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }),
     );
     floatVal.value = withRepeat(
       withTiming(1, { duration: 2400, easing: Easing.inOut(Easing.sin) }),
