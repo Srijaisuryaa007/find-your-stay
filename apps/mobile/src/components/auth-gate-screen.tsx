@@ -22,6 +22,7 @@ import Svg, { Path } from "react-native-svg";
 import type { UserRole } from "@stayfinder/validators";
 import { IsometricRoom3D } from "@/components/isometric-room-3d";
 import { SpringPressable } from "@/components/motion";
+import { OnboardingCarousel3D } from "@/components/onboarding-carousel-3d";
 import { StayFinderLogoAssemble } from "@/components/stayfinder-logo-assemble";
 import { appAlert } from "@/components/ui/app-alert";
 import {
@@ -111,6 +112,7 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
   const setAuthToken = useAppStore((s) => s.setAuthToken);
   const setOnboardingIntent = useAppStore((s) => s.setOnboardingIntent);
 
+  const [showIntro, setShowIntro] = useState(true);
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3>(1);
   const [tab, setTab] = useState<"login" | "signup">("login");
   const [role, setRole] = useState<"seeker" | "owner">("seeker");
@@ -352,6 +354,10 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
       googleInFlightRef.current = false;
       setLoading(false);
     }
+  }
+
+  if (showIntro) {
+    return <OnboardingCarousel3D onDone={() => setShowIntro(false)} />;
   }
 
   return (

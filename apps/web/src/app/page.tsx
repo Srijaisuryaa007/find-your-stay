@@ -3,7 +3,9 @@ import { ArrowRight, Building, CheckCircle2, GraduationCap, ShieldCheck } from "
 import { SearchBar } from "@/components/search/search-bar";
 import { ListingCard } from "@/components/listings/listing-card";
 import BlurText from "@/components/reactbits/BlurText";
+import { MagneticButton } from "@/components/reactbits/MagneticButton";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
+import { TiltedCard } from "@/components/reactbits/TiltedCard";
 import { HeroCanvas } from "@/components/three/HeroCanvas";
 import { FadeUp } from "@/components/ui/fade-up";
 import { GsapStagger } from "@/components/ui/gsap-stagger";
@@ -86,29 +88,33 @@ export default async function HomePage() {
             </p>
           </div>
           <Link href="/search" className="hidden sm:block">
-            <Button variant="ghost" size="sm" className="gap-1">
-              Explore all <ArrowRight className="h-4 w-4" />
-            </Button>
+            <MagneticButton>
+              <Button variant="ghost" size="sm" className="gap-1">
+                Explore all <ArrowRight className="h-4 w-4" />
+              </Button>
+            </MagneticButton>
           </Link>
         </div>
 
         <GsapStagger className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {POPULAR_HUBS.map((hub) => (
-            <Link key={hub.href} href={hub.href} className="block">
-              <SpotlightCard
-                theme="light"
-                spotlightColor="#EBB036"
-                intensity={0.22}
-                className="flex items-center gap-3 rounded-[20px] p-4 transition-transform duration-200 hover:-translate-y-0.5"
-              >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#059669]">
-                  <GraduationCap className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-foreground">{hub.name}</p>
-                  <p className="text-xs text-muted-foreground">{hub.city}</p>
-                </div>
-              </SpotlightCard>
+            <Link key={hub.href} href={hub.href} className="block h-full">
+              <TiltedCard maxTilt={6}>
+                <SpotlightCard
+                  theme="light"
+                  spotlightColor="#EBB036"
+                  intensity={0.22}
+                  className="flex h-full items-center gap-3 rounded-[20px] p-4"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#059669]">
+                    <GraduationCap className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-foreground">{hub.name}</p>
+                    <p className="text-xs text-muted-foreground">{hub.city}</p>
+                  </div>
+                </SpotlightCard>
+              </TiltedCard>
             </Link>
           ))}
         </GsapStagger>
