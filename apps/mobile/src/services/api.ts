@@ -593,11 +593,34 @@ export async function verifyOtpApi(input: {
   return { user: data.user, token: data.token };
 }
 
+function toBase64Url(input: string): string {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  let out = "";
+  for (let i = 0; i < input.length; i += 3) {
+    const a = input.charCodeAt(i);
+    const b = i + 1 < input.length ? input.charCodeAt(i + 1) : 0;
+    const c = i + 2 < input.length ? input.charCodeAt(i + 2) : 0;
+    const triplet = (a << 16) | (b << 8) | c;
+    out += chars[(triplet >> 18) & 63];
+    out += chars[(triplet >> 12) & 63];
+    out += i + 1 < input.length ? chars[(triplet >> 6) & 63] : "";
+    out += i + 2 < input.length ? chars[triplet & 63] : "";
+  }
+  return out.replace(/\+/g, "-").replace(/\//g, "_");
+}
+
 export async function getGoogleAuthUrlApi(redirectTo: string): Promise<string> {
+  const redirectToB64 = toBase64Url(redirectTo);
   const res = await fetchWithTimeout(
-    `${API_BASE_URL}/api/auth/google?redirectTo=${encodeURIComponent(redirectTo)}`,
+    `${API_BASE_URL}/api/auth/google?redirectToB64=${redirectToB64}`,
   );
-  const data = (await res.json()) as { url?: string; error?: string };
+  const raw = await res.text();
+  let data: { url?: string; error?: string } = {};
+  try {
+    data = JSON.parse(raw) as { url?: string; error?: string };
+  } catch {
+    throw new Error(`Google sign-in server returned unexpected response (HTTP ${res.status})`);
+  }
   if (!res.ok || !data.url) {
     throw new Error(data.error ?? "Google sign-in is not configured");
   }

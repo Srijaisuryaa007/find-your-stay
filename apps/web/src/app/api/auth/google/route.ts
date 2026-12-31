@@ -17,7 +17,15 @@ const DEFAULT_GOOGLE_CLIENT_ID =
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const redirectTo = searchParams.get("redirectTo") ?? "";
+  const redirectToB64 = searchParams.get("redirectToB64") ?? "";
+  let redirectTo = searchParams.get("redirectTo") ?? "";
+  if (!redirectTo && redirectToB64) {
+    try {
+      redirectTo = Buffer.from(redirectToB64, "base64url").toString("utf8");
+    } catch {
+      redirectTo = "";
+    }
+  }
   if (!redirectTo) {
     return NextResponse.json({ error: "redirectTo is required" }, { status: 400 });
   }
