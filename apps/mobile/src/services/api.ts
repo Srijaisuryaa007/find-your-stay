@@ -26,7 +26,7 @@ export const API_BASE_URL = getApiBaseUrl();
 async function fetchWithTimeout(
   url: string,
   init?: RequestInit,
-  timeoutMs = 8000,
+  timeoutMs = 25000,
 ): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
