@@ -443,8 +443,8 @@ export default function ListingDetailScreen() {
               { backgroundColor: c.card, borderColor: c.borderSoft, shadowColor: c.aubergine },
             ]}
           >
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <Text style={[styles.rent, { color: c.text, flexShrink: 1 }]} numberOfLines={1}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", rowGap: 6, columnGap: 8 }}>
+              <Text style={[styles.rent, { color: c.text, flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit>
                 ₹{listing.rent.toLocaleString("en-IN")}
                 <Text style={{ fontFamily: FONT_FAMILY.regular, fontSize: 13, color: c.textMuted }}> / month</Text>
               </Text>
@@ -607,13 +607,37 @@ export default function ListingDetailScreen() {
               { backgroundColor: c.card, borderColor: c.borderSoft, shadowColor: c.aubergine },
             ]}
           >
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-              <Text style={[styles.sectionTitle, { color: c.text, marginBottom: 0 }]}>
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                rowGap: 6,
+                columnGap: 8,
+                marginBottom: 12,
+              }}
+            >
+              <Text
+                style={[styles.sectionTitle, { color: c.text, marginBottom: 0, flexShrink: 1 }]}
+              >
                 True Cost &amp; Deposit X-Ray
               </Text>
-              <View style={[styles.badge, { backgroundColor: depositFairness.bg }]}>
-                <Text style={{ color: depositFairness.text, fontSize: 11, fontWeight: "700" }}>
-                  {depositFairness.label} ({depositRatio.toFixed(1)}x)
+              <View
+                style={[
+                  styles.badge,
+                  { backgroundColor: depositFairness.bg, alignSelf: "flex-start", flexShrink: 0 },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: depositFairness.text,
+                    fontFamily: FONT_FAMILY.bold,
+                    fontSize: 11,
+                    fontVariant: ["tabular-nums"],
+                  }}
+                >
+                  {depositFairness.label} · {depositRatio.toFixed(1)}x
                 </Text>
               </View>
             </View>
@@ -625,7 +649,7 @@ export default function ListingDetailScreen() {
                 borderRadius: 12,
                 gap: 4,
                 backgroundColor: c.secondaryBg,
-                marginBottom: 12,
+                marginBottom: 14,
               }}
             >
               {([1, 2, 3] as const).map((n) => {
@@ -638,8 +662,10 @@ export default function ListingDetailScreen() {
                       {
                         flex: 1,
                         paddingVertical: 8,
+                        paddingHorizontal: 4,
                         borderRadius: 9,
                         alignItems: "center",
+                        justifyContent: "center",
                       },
                       active && {
                         backgroundColor: c.card,
@@ -652,41 +678,49 @@ export default function ListingDetailScreen() {
                     ]}
                   >
                     <Text
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
                       style={{
                         fontFamily: active ? FONT_FAMILY.semiBold : FONT_FAMILY.medium,
                         fontSize: 12,
                         color: active ? c.aubergine : c.textMuted,
                       }}
                     >
-                      {n === 1 ? "1 Person" : `${n} Roommates`}
+                      {n === 1 ? "Solo" : `${n} Share`}
                     </Text>
                   </Pressable>
                 );
               })}
             </View>
 
-            <View style={{ gap: 6 }}>
-              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <Text style={{ color: c.textMuted, fontSize: 12 }}>Base Rent Share</Text>
-                <Text style={{ color: c.text, fontSize: 12, fontWeight: "600" }}>
+            <View style={{ gap: 8 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                <Text style={{ flex: 1, fontFamily: FONT_FAMILY.regular, color: c.textMuted, fontSize: 12.5 }}>
+                  Base Rent Share
+                </Text>
+                <Text style={{ flexShrink: 0, fontFamily: FONT_FAMILY.semiBold, color: c.text, fontSize: 12.5, fontVariant: ["tabular-nums"] }}>
                   ₹{Math.round(listing.rent / splitCount).toLocaleString("en-IN")}/mo
                 </Text>
               </View>
-              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <Text style={{ color: c.textMuted, fontSize: 12 }}>Food</Text>
-                <Text style={{ color: listing.foodIncluded ? c.emeraldText : c.text, fontSize: 12, fontWeight: "600" }}>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                <Text style={{ flex: 1, fontFamily: FONT_FAMILY.regular, color: c.textMuted, fontSize: 12.5 }}>
+                  Food
+                </Text>
+                <Text style={{ flexShrink: 0, fontFamily: FONT_FAMILY.semiBold, color: listing.foodIncluded ? c.emeraldText : c.text, fontSize: 12.5, fontVariant: ["tabular-nums"] }}>
                   {listing.foodIncluded ? "Included (₹0)" : "Est. ₹3,500/mo"}
                 </Text>
               </View>
-              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <Text style={{ color: c.textMuted, fontSize: 12 }}>WiFi</Text>
-                <Text style={{ color: listing.wifi ? c.emeraldText : c.text, fontSize: 12, fontWeight: "600" }}>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                <Text style={{ flex: 1, fontFamily: FONT_FAMILY.regular, color: c.textMuted, fontSize: 12.5 }}>
+                  WiFi
+                </Text>
+                <Text style={{ flexShrink: 0, fontFamily: FONT_FAMILY.semiBold, color: listing.wifi ? c.emeraldText : c.text, fontSize: 12.5, fontVariant: ["tabular-nums"] }}>
                   {listing.wifi ? "Included (₹0)" : `Est. ₹${Math.round(600 / splitCount)}/mo`}
                 </Text>
               </View>
               <View style={{ height: 1, backgroundColor: c.borderSoft, marginVertical: 4 }} />
-              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <Text style={{ color: c.text, fontSize: 13, fontWeight: "700" }}>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                <Text style={{ flex: 1, fontFamily: FONT_FAMILY.bold, color: c.text, fontSize: 13 }}>
                   Est. True Monthly Cost
                 </Text>
                 <Text style={{ color: c.aubergine, fontSize: 14, fontWeight: "700" }}>
