@@ -18,11 +18,7 @@ export default function TabsLayout() {
   return (
     <Tabs
       safeAreaInsets={{ bottom: 0 }}
-      tabBar={(props) => (
-        <FloatingTabBar
-          {...(props as unknown as React.ComponentProps<typeof FloatingTabBar>)}
-        />
-      )}
+      tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: isOwnerMode ? c.goldDark : c.aubergine,

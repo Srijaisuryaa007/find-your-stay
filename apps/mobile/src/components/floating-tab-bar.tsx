@@ -9,39 +9,24 @@ import Animated, {
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { Tabs } from "expo-router";
 import { useAppStore } from "@/stores/app-store";
 import { useTabBarStore } from "@/stores/tab-bar-store";
 import { FONT_FAMILY, SHADOW, useAppColors } from "@/theme/tokens";
 
-type RouteItem = { key: string; name: string; params?: object };
-type DescriptorItem = {
-  options: {
-    tabBarActiveTintColor?: string;
-    tabBarInactiveTintColor?: string;
-    tabBarLabel?: unknown;
-    title?: string;
-    tabBarAccessibilityLabel?: string;
-    tabBarIcon?: (props: { focused: boolean; color: string; size: number }) => React.ReactNode;
-  };
-};
-
-interface FloatingTabBarProps {
-  state: { index: number; routes: RouteItem[] };
-  descriptors: Record<string, DescriptorItem>;
-  navigation: {
-    emit: (event: { type: "tabPress" | "tabLongPress"; target: string; canPreventDefault?: boolean }) => {
-      defaultPrevented?: boolean;
-    };
-    navigate: (name: string, params?: object) => void;
-  };
-}
+type BottomTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
 /**
- * YouTube-style auto-hiding floating pill bottom tab bar.
+ * YouTube-style auto-hiding floating pill bottom tab bar (Expo Router SDK 58).
  * Smoothly slides down when scrolling through rooms and springs back up
  * when scrolling toward the top or switching tabs.
  */
-export function FloatingTabBar({ state, descriptors, navigation }: FloatingTabBarProps) {
+export function FloatingTabBar({
+  state,
+  descriptors,
+  emitter,
+  navigateToTab,
+}: BottomTabBarProps) {
   const c = useAppColors();
   const insets = useSafeAreaInsets();
   const visible = useTabBarStore((s) => s.visible);
@@ -97,7 +82,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: FloatingTabBa
           },
         ]}
       >
-        {state.routes.map((route: (typeof state.routes)[number], index: number) => {
+        {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           // Strictly separate Seeker & Owner tabs and hide admin route
           if (route.name === "admin") return null;
@@ -117,19 +102,19 @@ export function FloatingTabBar({ state, descriptors, navigation }: FloatingTabBa
                 : route.name;
 
           const onPress = () => {
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: "tabPress",
               target: route.key,
               canPreventDefault: true,
             });
             if (!isFocused && !event.defaultPrevented) {
               void Haptics.selectionAsync();
-              navigation.navigate(route.name, route.params);
+              navigateToTab(route.key);
             }
           };
 
           const onLongPress = () => {
-            navigation.emit({
+            emitter.emit({
               type: "tabLongPress",
               target: route.key,
             });
@@ -150,7 +135,10 @@ export function FloatingTabBar({ state, descriptors, navigation }: FloatingTabBa
                 color: typeof color === "string" ? color : c.textSubtle,
                 size: 23,
               })}
-              <Text style={[styles.label, { color: typeof color === "string" ? color : c.textSubtle }]} numberOfLines={1}>
+              <Text
+                style={[styles.label, { color: typeof color === "string" ? color : c.textSubtle }]}
+                numberOfLines={1}
+              >
                 {label}
               </Text>
             </Pressable>
