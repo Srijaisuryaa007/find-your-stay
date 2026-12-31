@@ -16,9 +16,10 @@ function createPgClient(): ReturnType<typeof postgres> {
       port: Number(process.env.AMPLIFY_DATABASE_PORT ?? 5432),
       database: process.env.AMPLIFY_DATABASE_NAME ?? "amplify",
       username: "amplify_admin",
-      password: async () => {
-        const opts = await connector.postgresJsOptions();
-        return String(opts.password ?? "");
+      pass: async () => {
+        const opts = (await connector.postgresJsOptions()) as Record<string, unknown>;
+        const p = typeof opts.pass === "function" ? await (opts.pass as () => Promise<string>)() : opts.pass;
+        return String(p ?? opts.password ?? "");
       },
       ssl: "require",
       max: Number(process.env.PG_POOL_MAX ?? 10),
