@@ -2,7 +2,8 @@ import React from "react";
 import { Tabs } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useAppColors } from "@/theme/tokens";
+import { TabIconPop } from "@/components/ui/kinetic";
+import { FONT_FAMILY, useAppColors } from "@/theme/tokens";
 import { useAppStore } from "@/stores/app-store";
 
 export default function TabsLayout() {
@@ -21,8 +22,8 @@ export default function TabsLayout() {
         tabBarActiveTintColor: isOwnerMode ? c.goldDark : c.aubergine,
         tabBarInactiveTintColor: c.textSubtle,
         tabBarLabelStyle: {
+          fontFamily: FONT_FAMILY.semiBold,
           fontSize: 11,
-          fontWeight: "600",
           letterSpacing: 0.1,
           marginTop: 2,
         },
@@ -58,20 +59,23 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: isOwnerMode ? "Market" : "Explore",
-          tabBarIcon: ({ color, size, focused }) =>
-            isOwnerMode ? (
-              <Ionicons
-                name={focused ? "storefront" : "storefront-outline"}
-                size={size - 2}
-                color={typeof color === "string" ? color : c.textSubtle}
-              />
-            ) : (
-              <Ionicons
-                name={focused ? "compass" : "compass-outline"}
-                size={size - 1}
-                color={typeof color === "string" ? color : c.textSubtle}
-              />
-            ),
+          tabBarIcon: ({ color, size, focused }) => (
+            <TabIconPop focused={focused}>
+              {isOwnerMode ? (
+                <Ionicons
+                  name={focused ? "storefront" : "storefront-outline"}
+                  size={size - 2}
+                  color={typeof color === "string" ? color : c.textSubtle}
+                />
+              ) : (
+                <Ionicons
+                  name={focused ? "compass" : "compass-outline"}
+                  size={size - 1}
+                  color={typeof color === "string" ? color : c.textSubtle}
+                />
+              )}
+            </TabIconPop>
+          ),
         }}
       />
       <Tabs.Screen
@@ -80,11 +84,13 @@ export default function TabsLayout() {
           href: isOwnerMode ? null : undefined,
           title: savedCount > 0 ? `Saved (${savedCount})` : "Saved",
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "bookmark" : "bookmark-outline"}
-              size={size - 2}
-              color={typeof color === "string" ? color : c.textSubtle}
-            />
+            <TabIconPop focused={focused}>
+              <Ionicons
+                name={focused ? "bookmark" : "bookmark-outline"}
+                size={size - 2}
+                color={typeof color === "string" ? color : c.textSubtle}
+              />
+            </TabIconPop>
           ),
         }}
       />
@@ -94,11 +100,13 @@ export default function TabsLayout() {
           href: isOwnerMode ? undefined : null,
           title: "Dashboard",
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "grid" : "grid-outline"}
-              size={size - 2}
-              color={typeof color === "string" ? color : c.textSubtle}
-            />
+            <TabIconPop focused={focused}>
+              <Ionicons
+                name={focused ? "grid" : "grid-outline"}
+                size={size - 2}
+                color={typeof color === "string" ? color : c.textSubtle}
+              />
+            </TabIconPop>
           ),
         }}
       />
@@ -113,11 +121,13 @@ export default function TabsLayout() {
         options={{
           title: "Profile",
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "person" : "person-outline"}
-              size={size - 2}
-              color={typeof color === "string" ? color : c.textSubtle}
-            />
+            <TabIconPop focused={focused}>
+              <Ionicons
+                name={focused ? "person" : "person-outline"}
+                size={size - 2}
+                color={typeof color === "string" ? color : c.textSubtle}
+              />
+            </TabIconPop>
           ),
         }}
       />

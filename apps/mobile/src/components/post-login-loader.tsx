@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { StayFinderLoader3D } from "@/components/stayfinder-loader-3d";
-import { FONT_FAMILY, TYPOGRAPHY, useAppColors } from "@/theme/tokens";
+import { StyleSheet, View } from "react-native";
+import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
+import { StayFinderLogoAssemble } from "@/components/stayfinder-logo-assemble";
+import { PulseDot } from "@/components/ui/kinetic";
+import { DISPLAY_FONT, FONT_FAMILY, useAppColors } from "@/theme/tokens";
 
 interface PostLoginLoaderProps {
   role: "seeker" | "owner";
@@ -11,13 +13,13 @@ interface PostLoginLoaderProps {
 const SEEKER_STEPS = [
   "Setting up your space",
   "Finding verified rooms near you",
-  "Almost ready",
+  "Ready to explore",
 ];
 
 const OWNER_STEPS = [
   "Setting up your workspace",
   "Loading your listings & leads",
-  "Almost ready",
+  "Ready to manage",
 ];
 
 export function PostLoginLoader({ role, onDone }: PostLoginLoaderProps) {
@@ -26,9 +28,9 @@ export function PostLoginLoader({ role, onDone }: PostLoginLoaderProps) {
   const messages = role === "owner" ? OWNER_STEPS : SEEKER_STEPS;
 
   useEffect(() => {
-    const t1 = setTimeout(() => setStepIdx(1), 850);
-    const t2 = setTimeout(() => setStepIdx(2), 1700);
-    const doneTimer = setTimeout(() => onDone(), 2600);
+    const t1 = setTimeout(() => setStepIdx(1), 900);
+    const t2 = setTimeout(() => setStepIdx(2), 1800);
+    const doneTimer = setTimeout(() => onDone(), 2550);
 
     return () => {
       clearTimeout(t1);
@@ -38,15 +40,28 @@ export function PostLoginLoader({ role, onDone }: PostLoginLoaderProps) {
   }, [onDone]);
 
   return (
-    <View style={[styles.container, { backgroundColor: "#FFFFFF" }]}>
-      <StayFinderLoader3D size={240} />
+    <View style={[styles.container, { backgroundColor: c.aubergine }]}>
+      <StayFinderLogoAssemble
+        size={92}
+        showWordmark
+        layout="stack"
+        variant="light"
+        playKey={role}
+        subtitle={
+          role === "owner" ? "Owner Studio Workspace" : "Verified PGs & Rooms"
+        }
+      />
 
-      <Text style={[styles.statusText, { color: c.text }]}>{messages[stepIdx]}</Text>
-      <Text style={[styles.subText, { color: c.textMuted }]}>
-        {role === "owner"
-          ? "Preparing your publisher dashboard"
-          : "Preparing verified stays near you"}
-      </Text>
+      <Animated.View
+        key={stepIdx}
+        entering={FadeInDown.duration(240).springify().damping(18)}
+        style={styles.statusPill}
+      >
+        <PulseDot color={role === "owner" ? c.gold : "#10B981"} size={6} />
+        <Animated.Text entering={FadeIn.duration(200)} style={styles.statusText}>
+          {messages[stepIdx]}
+        </Animated.Text>
+      </Animated.View>
     </View>
   );
 }
@@ -58,15 +73,24 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 32,
   },
-  statusText: {
-    ...TYPOGRAPHY.title,
-    fontFamily: FONT_FAMILY.semiBold,
-    textAlign: "center",
-    marginTop: 14,
+  statusPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 34,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 999,
+    backgroundColor: "rgba(255,255,255,0.10)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.14)",
   },
-  subText: {
-    ...TYPOGRAPHY.bodyMedium,
-    marginTop: 6,
-    textAlign: "center",
+  statusText: {
+    fontFamily: FONT_FAMILY.medium,
+    fontSize: 13,
+    color: "#EDEBF0",
+    letterSpacing: -0.1,
   },
 });
+
+export { DISPLAY_FONT };

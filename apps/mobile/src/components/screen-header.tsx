@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AeroShardsBg } from "@/components/aero-shards-bg";
+import { SplitText } from "@/components/ui/kinetic";
 import { TYPOGRAPHY, useAppColors } from "@/theme/tokens";
 
 interface ScreenHeaderProps {
@@ -30,9 +31,7 @@ export function ScreenHeader({ eyebrow, title, rightSlot, children }: ScreenHead
       <View style={styles.topRow}>
         <View style={{ flex: 1, paddingRight: 12 }}>
           <Text style={[styles.eyebrow, { color: c.headerSubtle }]}>{eyebrow}</Text>
-          <Text style={styles.title} numberOfLines={1}>
-            {title}
-          </Text>
+          <SplitText key={title} text={title} style={styles.title} staggerMs={36} />
         </View>
         {rightSlot ? <View style={styles.rightSlot}>{rightSlot}</View> : null}
       </View>

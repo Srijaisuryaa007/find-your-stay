@@ -59,6 +59,12 @@ export const DARK_COLORS = {
   dangerBg: "#F8ECEC",
 };
 
+export const DISPLAY_FONT = {
+  semiBold: "PlusJakartaSans_600SemiBold",
+  bold: "PlusJakartaSans_700Bold",
+  extraBold: "PlusJakartaSans_800ExtraBold",
+} as const;
+
 export const FONT_FAMILY = {
   regular: "Inter_400Regular",
   medium: "Inter_500Medium",
@@ -69,22 +75,22 @@ export const FONT_FAMILY = {
 
 export const TYPOGRAPHY = {
   display: {
-    fontFamily: FONT_FAMILY.bold,
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.5,
+    fontFamily: DISPLAY_FONT.extraBold,
+    fontSize: 25,
+    lineHeight: 31,
+    letterSpacing: -0.65,
   },
   title: {
-    fontFamily: FONT_FAMILY.bold,
-    fontSize: 20,
-    lineHeight: 26,
-    letterSpacing: -0.35,
+    fontFamily: DISPLAY_FONT.bold,
+    fontSize: 21,
+    lineHeight: 27,
+    letterSpacing: -0.45,
   },
   sectionTitle: {
-    fontFamily: FONT_FAMILY.semiBold,
-    fontSize: 16,
+    fontFamily: DISPLAY_FONT.bold,
+    fontSize: 16.5,
     lineHeight: 22,
-    letterSpacing: -0.2,
+    letterSpacing: -0.25,
   },
   cardTitle: {
     fontFamily: FONT_FAMILY.semiBold,

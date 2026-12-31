@@ -22,6 +22,8 @@ import Svg, { Path } from "react-native-svg";
 import type { UserRole } from "@stayfinder/validators";
 import { IsometricRoom3D } from "@/components/isometric-room-3d";
 import { SpringPressable } from "@/components/motion";
+import { StayFinderLogoAssemble } from "@/components/stayfinder-logo-assemble";
+import { ShimmerButton, SplitText } from "@/components/ui/kinetic";
 import {
   getGoogleAuthUrlApi,
   passwordAuthApi,
@@ -361,12 +363,13 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
         ]}
       >
         <View style={styles.heroTopRow}>
-          <View style={styles.brandRow}>
-            <View style={[styles.brandDot, { backgroundColor: c.gold }]} />
-            <Text style={[styles.eyebrow, { color: c.headerSubtle }]}>
-              STAYFINDER · STEP {wizardStep} OF 3
-            </Text>
-          </View>
+          <StayFinderLogoAssemble
+            size={36}
+            showWordmark
+            layout="row"
+            variant="light"
+            playKey="auth-header"
+          />
           {wizardStep > 1 ? (
             <SpringPressable
               haptic
@@ -376,7 +379,11 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
               <Ionicons name="arrow-back" size={13} color="#FFFFFF" />
               <Text style={styles.backPillText}>{t.back}</Text>
             </SpringPressable>
-          ) : null}
+          ) : (
+            <Text style={[styles.eyebrow, { color: c.headerMuted }]}>
+              STEP {wizardStep} OF 3
+            </Text>
+          )}
         </View>
 
         {/* Minimal 3-Segment Progress Bar */}
@@ -397,15 +404,20 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
 
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.title}>
-              {wizardStep === 1
-                ? t.step1Title
-                : wizardStep === 2
-                  ? t.step2Title
-                  : tab === "login"
-                    ? t.loginTitle
-                    : t.signupTitle}
-            </Text>
+            <SplitText
+              key={`title-${wizardStep}-${tab}`}
+              text={
+                wizardStep === 1
+                  ? t.step1Title
+                  : wizardStep === 2
+                    ? t.step2Title
+                    : tab === "login"
+                      ? t.loginTitle
+                      : t.signupTitle
+              }
+              style={styles.title}
+              staggerMs={42}
+            />
             <Text style={[styles.subtitle, { color: c.headerSubtle }]}>
               {wizardStep === 1
                 ? t.step1Sub
@@ -416,7 +428,7 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
                     : t.seekerTitle}
             </Text>
           </View>
-          {wizardStep < 3 ? <IsometricRoom3D size={102} /> : null}
+          {wizardStep < 3 ? <IsometricRoom3D size={96} /> : null}
         </View>
       </View>
 
@@ -736,27 +748,14 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
                 </View>
               </View>
 
-              <SpringPressable
-                haptic
+              <ShimmerButton
+                label={tab === "signup" ? "Create Account" : "Log In"}
                 onPress={() => void handlePasswordSubmit()}
-                disabled={loading}
-                style={[
-                  styles.submitBtn,
-                  {
-                    backgroundColor: role === "owner" ? c.goldDark : c.aubergine,
-                    opacity: loading ? 0.72 : 1,
-                  },
-                ]}
-              >
-                <Text style={styles.submitText}>
-                  {loading
-                    ? "Please wait..."
-                    : tab === "signup"
-                      ? "Create Account"
-                      : "Log In"}
-                </Text>
-                {!loading ? <Ionicons name="arrow-forward" size={16} color="#FFFFFF" /> : null}
-              </SpringPressable>
+                loading={loading}
+                rightIcon="arrow-forward"
+                backgroundColor={role === "owner" ? c.goldDark : c.aubergine}
+                style={{ marginTop: 4 }}
+              />
 
               <Pressable
                 onPress={() => {
