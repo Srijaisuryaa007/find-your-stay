@@ -17,9 +17,14 @@ function createPgClient(): ReturnType<typeof postgres> {
       database: process.env.AMPLIFY_DATABASE_NAME ?? "amplify",
       username: "amplify_admin",
       pass: async () => {
-        const opts = (await connector.postgresJsOptions()) as Record<string, unknown>;
-        const p = typeof opts.pass === "function" ? await (opts.pass as () => Promise<string>)() : opts.pass;
-        return String(p ?? opts.password ?? "");
+        const opts = (await connector.postgresJsOptions()) as unknown as Record<string, unknown>;
+        const p =
+          typeof opts.pass === "function"
+            ? await (opts.pass as () => Promise<string>)()
+            : typeof opts.password === "function"
+              ? await (opts.password as () => Promise<string>)()
+              : opts.pass ?? opts.password;
+        return String(p ?? "");
       },
       ssl: "require",
       max: Number(process.env.PG_POOL_MAX ?? 10),
