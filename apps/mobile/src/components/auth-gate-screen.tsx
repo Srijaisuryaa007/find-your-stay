@@ -20,6 +20,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import type { UserRole } from "@stayfinder/validators";
+import { IsometricRoom3D } from "@/components/isometric-room-3d";
 import { SpringPressable } from "@/components/motion";
 import {
   getGoogleAuthUrlApi,
@@ -394,24 +395,29 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
           ))}
         </View>
 
-        <Text style={styles.title}>
-          {wizardStep === 1
-            ? t.step1Title
-            : wizardStep === 2
-              ? t.step2Title
-              : tab === "login"
-                ? t.loginTitle
-                : t.signupTitle}
-        </Text>
-        <Text style={[styles.subtitle, { color: c.headerSubtle }]}>
-          {wizardStep === 1
-            ? t.step1Sub
-            : wizardStep === 2
-              ? t.step2Sub
-              : role === "owner"
-                ? t.ownerTitle
-                : t.seekerTitle}
-        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.title}>
+              {wizardStep === 1
+                ? t.step1Title
+                : wizardStep === 2
+                  ? t.step2Title
+                  : tab === "login"
+                    ? t.loginTitle
+                    : t.signupTitle}
+            </Text>
+            <Text style={[styles.subtitle, { color: c.headerSubtle }]}>
+              {wizardStep === 1
+                ? t.step1Sub
+                : wizardStep === 2
+                  ? t.step2Sub
+                  : role === "owner"
+                    ? t.ownerTitle
+                    : t.seekerTitle}
+            </Text>
+          </View>
+          {wizardStep < 3 ? <IsometricRoom3D size={102} /> : null}
+        </View>
       </View>
 
       <ScrollView

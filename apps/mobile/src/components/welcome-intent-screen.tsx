@@ -4,6 +4,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { IsometricRoom3D } from "@/components/isometric-room-3d";
 import { SpringPressable } from "@/components/motion";
 import { FONT_FAMILY, RADIUS, SHADOW, useAppColors } from "@/theme/tokens";
 
@@ -32,14 +33,19 @@ export function WelcomeIntentScreen({ onSelect }: WelcomeIntentScreenProps) {
           },
         ]}
       >
-        <View style={styles.eyebrowRow}>
-          <View style={[styles.eyebrowDot, { backgroundColor: c.gold }]} />
-          <Text style={[styles.eyebrow, { color: c.headerSubtle }]}>WELCOME TO STAYFINDER</Text>
+        <View style={styles.heroRow}>
+          <View style={{ flex: 1 }}>
+            <View style={styles.eyebrowRow}>
+              <View style={[styles.eyebrowDot, { backgroundColor: c.gold }]} />
+              <Text style={[styles.eyebrow, { color: c.headerSubtle }]}>WELCOME TO STAYFINDER</Text>
+            </View>
+            <Text style={styles.title}>What brings you here today?</Text>
+            <Text style={[styles.subtitle, { color: c.headerMuted }]}>
+              Select your workspace to continue with verified rooms and direct messaging.
+            </Text>
+          </View>
+          <IsometricRoom3D size={118} />
         </View>
-        <Text style={styles.title}>What brings you here today?</Text>
-        <Text style={[styles.subtitle, { color: c.headerMuted }]}>
-          Select your workspace to continue with verified rooms and direct messaging.
-        </Text>
       </View>
 
       <ScrollView
@@ -111,10 +117,15 @@ export function WelcomeIntentScreen({ onSelect }: WelcomeIntentScreenProps) {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   hero: {
-    paddingHorizontal: 24,
-    paddingBottom: 30,
+    paddingHorizontal: 22,
+    paddingBottom: 24,
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
+  },
+  heroRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
   },
   eyebrowRow: {
     flexDirection: "row",

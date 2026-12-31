@@ -9,6 +9,7 @@ import Animated, {
 import * as Haptics from "expo-haptics";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Svg, { Path } from "react-native-svg";
+import { BookingKey3D } from "@/components/booking-key-3d";
 import { AppButton } from "@/components/ui/app-button";
 import { FONT_FAMILY, RADIUS, SHADOW, useAppColors } from "@/theme/tokens";
 
@@ -104,6 +105,11 @@ export function ThermalReceiptPrinter({
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.wrapper}>
+          {/* Floating 3D Burnished Brass Key */}
+          <View style={styles.keyHero}>
+            <BookingKey3D size={84} />
+          </View>
+
           {/* Printer Head Housing */}
           <View style={[styles.printerBody, SHADOW.lg, { backgroundColor: "#23192D", borderColor: "#4A3660" }]}>
             <View style={styles.printerTopRow}>
@@ -234,6 +240,10 @@ const styles = StyleSheet.create({
   wrapper: {
     width: 326,
     alignItems: "center",
+  },
+  keyHero: {
+    marginBottom: -10,
+    zIndex: 6,
   },
   printerBody: {
     width: "100%",

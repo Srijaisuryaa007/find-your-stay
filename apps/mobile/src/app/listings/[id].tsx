@@ -12,11 +12,15 @@ import {
   View,
 } from "react-native";
 import { Image } from "expo-image";
+import Animated, {
+  useAnimatedScrollHandler,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { SpringPressable } from "@/components/motion";
+import { ParallaxHero, SpringPressable } from "@/components/motion";
 import { StayFinderLoader3D } from "@/components/stayfinder-loader-3d";
 import {
   ThermalReceiptPrinter,
@@ -53,6 +57,12 @@ export default function ListingDetailScreen() {
   const queryClient = useQueryClient();
 
   const [visitOpen, setVisitOpen] = useState(false);
+  const heroScrollY = useSharedValue(0);
+  const onHeroScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      heroScrollY.value = e.contentOffset.y;
+    },
+  });
   const [visitStep, setVisitStep] = useState<1 | 2>(1);
   const [selectedDateIdx, setSelectedDateIdx] = useState(1);
   const [selectedSlot, setSelectedSlot] = useState("5:00 PM");
@@ -290,27 +300,33 @@ export default function ListingDetailScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: c.bg }]}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
-        <View style={{ position: "relative" }}>
-          <ScrollView
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={(e) => {
-              const idx = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
-              setActivePhotoIdx(idx);
-            }}
-          >
-            {listing.images.map((uri, idx) => (
-              <Image
-                key={idx}
-                source={{ uri }}
-                style={{ width: SCREEN_WIDTH, height: 276 }}
-                contentFit="cover"
-                transition={180}
-              />
-            ))}
-          </ScrollView>
+      <Animated.ScrollView
+        onScroll={onHeroScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{ paddingBottom: 120 }}
+      >
+        <View style={{ position: "relative", overflow: "hidden", height: 276 }}>
+          <ParallaxHero scrollY={heroScrollY} height={276} style={{ width: SCREEN_WIDTH, height: 276 }}>
+            <ScrollView
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={(e) => {
+                const idx = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+                setActivePhotoIdx(idx);
+              }}
+            >
+              {listing.images.map((uri, idx) => (
+                <Image
+                  key={idx}
+                  source={{ uri }}
+                  style={{ width: SCREEN_WIDTH, height: 276 }}
+                  contentFit="cover"
+                  transition={180}
+                />
+              ))}
+            </ScrollView>
+          </ParallaxHero>
 
           <View style={styles.heroTopActions}>
             <SpringPressable
@@ -917,7 +933,7 @@ export default function ListingDetailScreen() {
             </Text>
           </Pressable>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       <View
         style={[

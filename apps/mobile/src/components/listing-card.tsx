@@ -2,6 +2,7 @@ import React from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   FadeInDown,
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -32,10 +33,15 @@ export function ListingCard({ listing }: { listing: SeedListingRecord }) {
 
   const isSaved = savedIds.includes(listing.id);
   const isCompared = compareIds.includes(listing.id);
-  const scale = useSharedValue(1);
+  const pressed = useSharedValue(0);
 
   const animatedCardStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    transform: [
+      { perspective: 900 },
+      { scale: interpolate(pressed.value, [0, 1], [1, MOTION.pressScale]) },
+      { rotateX: `${interpolate(pressed.value, [0, 1], [0, 2.2])}deg` },
+      { translateY: interpolate(pressed.value, [0, 1], [0, 2]) },
+    ],
   }));
 
   function handleSave() {
@@ -68,10 +74,10 @@ export function ListingCard({ listing }: { listing: SeedListingRecord }) {
       <Pressable
         onPress={() => router.push(`/listings/${listing.id}`)}
         onPressIn={() => {
-          scale.value = withSpring(MOTION.pressScale, MOTION.springSnappy);
+          pressed.value = withSpring(1, MOTION.springSnappy);
         }}
         onPressOut={() => {
-          scale.value = withSpring(1, MOTION.springSnappy);
+          pressed.value = withSpring(0, MOTION.springSnappy);
         }}
         style={styles.card}
       >
