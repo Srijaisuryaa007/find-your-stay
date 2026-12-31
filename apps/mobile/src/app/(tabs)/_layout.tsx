@@ -2,6 +2,7 @@ import React from "react";
 import { Tabs } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FloatingTabBar } from "@/components/floating-tab-bar";
 import { TabIconPop } from "@/components/ui/kinetic";
 import { FONT_FAMILY, useAppColors } from "@/theme/tokens";
 import { useAppStore } from "@/stores/app-store";
@@ -17,6 +18,11 @@ export default function TabsLayout() {
   return (
     <Tabs
       safeAreaInsets={{ bottom: 0 }}
+      tabBar={(props) => (
+        <FloatingTabBar
+          {...(props as unknown as React.ComponentProps<typeof FloatingTabBar>)}
+        />
+      )}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: isOwnerMode ? c.goldDark : c.aubergine,

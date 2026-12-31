@@ -9,6 +9,7 @@ import { ScreenHeader } from "@/components/screen-header";
 import { StayFinderLoader3D } from "@/components/stayfinder-loader-3d";
 import { fetchListingsApi, type MobileListing } from "@/services/api";
 import { useAppStore } from "@/stores/app-store";
+import { useTabBarScroll } from "@/stores/tab-bar-store";
 import { FONT_FAMILY, TYPOGRAPHY, useAppColors } from "@/theme/tokens";
 
 function getCachedPool(queryClient: ReturnType<typeof useQueryClient>): MobileListing[] | undefined {
@@ -34,6 +35,7 @@ export default function SavedScreen() {
   const c = useAppColors();
   const queryClient = useQueryClient();
   const savedIds = useAppStore((s) => s.savedIds);
+  const tabBarScroll = useTabBarScroll();
   const compareIds = useAppStore((s) => s.compareIds);
 
   const { data, isLoading } = useQuery({
@@ -61,6 +63,8 @@ export default function SavedScreen() {
         data={savedItems}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <ListingCard listing={item} />}
+        onScroll={tabBarScroll.onScroll}
+        scrollEventThrottle={tabBarScroll.scrollEventThrottle}
         contentContainerStyle={{ padding: 16, paddingBottom: 156 }}
         ListEmptyComponent={
           showLoader ? (

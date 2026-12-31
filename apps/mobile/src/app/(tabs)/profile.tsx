@@ -33,11 +33,13 @@ import {
   type MobileLead,
 } from "@/services/api";
 import { useAppStore } from "@/stores/app-store";
+import { useTabBarScroll } from "@/stores/tab-bar-store";
 import { useAppColors } from "@/theme/tokens";
 
 export default function ProfileScreen() {
   const c = useAppColors();
   const queryClient = useQueryClient();
+  const tabBarScroll = useTabBarScroll();
   const user = useAppStore((s) => s.user);
   const setUser = useAppStore((s) => s.setUser);
   const setAuthToken = useAppStore((s) => s.setAuthToken);
@@ -337,6 +339,8 @@ export default function ProfileScreen() {
       </ScreenHeader>
 
       <ScrollView
+        onScroll={tabBarScroll.onScroll}
+        scrollEventThrottle={tabBarScroll.scrollEventThrottle}
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
       >

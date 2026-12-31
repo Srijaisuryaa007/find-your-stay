@@ -32,6 +32,7 @@ import {
   type MobileListing,
 } from "@/services/api";
 import { useAppStore } from "@/stores/app-store";
+import { useTabBarScroll } from "@/stores/tab-bar-store";
 import { FONT_FAMILY, useAppColors } from "@/theme/tokens";
 
 const DEFAULT_RULES = [
@@ -46,6 +47,7 @@ const DEFAULT_RULES = [
 export default function OwnerScreen() {
   const c = useAppColors();
   const queryClient = useQueryClient();
+  const tabBarScroll = useTabBarScroll();
   const user = useAppStore((s) => s.user);
   const authToken = useAppStore((s) => s.authToken);
 
@@ -481,7 +483,11 @@ export default function OwnerScreen() {
         </View>
       </ScreenHeader>
 
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 108 }}>
+      <ScrollView
+        onScroll={tabBarScroll.onScroll}
+        scrollEventThrottle={tabBarScroll.scrollEventThrottle}
+        contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 108 }}
+      >
         {/* Live Local Seeker Demand Card */}
         <View
           style={[

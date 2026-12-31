@@ -26,6 +26,7 @@ import {
   fetchRecommendationsApi,
 } from "@/services/api";
 import { useAppStore } from "@/stores/app-store";
+import { useTabBarScroll } from "@/stores/tab-bar-store";
 import { FONT_FAMILY, TYPOGRAPHY, useAppColors } from "@/theme/tokens";
 
 const CITIES = ["", "Chennai", "Bengaluru", "Coimbatore", "Hyderabad", "Pune"];
@@ -53,6 +54,7 @@ const PROPERTY_TYPES: { key: SeedListingRecord["type"] | ""; label: string }[] =
 export default function ExploreScreen() {
   const c = useAppColors();
   const queryClient = useQueryClient();
+  const tabBarScroll = useTabBarScroll();
   const filters = useAppStore((s) => s.filters);
   const setFilters = useAppStore((s) => s.setFilters);
   const resetFilters = useAppStore((s) => s.resetFilters);
@@ -457,6 +459,8 @@ export default function ExploreScreen() {
           renderItem={({ item }) => <ListingCard listing={item} />}
           refreshing={isRefetching}
           onRefresh={() => void refetch()}
+          onScroll={tabBarScroll.onScroll}
+          scrollEventThrottle={tabBarScroll.scrollEventThrottle}
           initialNumToRender={6}
           maxToRenderPerBatch={6}
           windowSize={5}
