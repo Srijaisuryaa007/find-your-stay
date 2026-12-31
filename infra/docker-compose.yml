@@ -1,0 +1,97 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: stayfinder-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: stayfinder
+      POSTGRES_USER: stayfinder
+      POSTGRES_PASSWORD: stayfinder
+    ports:
+      - "5432:5432"
+    volumes:
+      - stayfinder_pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stayfinder -d stayfinder"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: stayfinder-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - stayfinder_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  typesense:
+    image: typesense/typesense:27.1
+    container_name: stayfinder-typesense
+    restart: unless-stopped
+    environment:
+      TYPESENSE_DATA_DIR: /data
+      TYPESENSE_API_KEY: stayfinder_typesense_dev_key
+      TYPESENSE_ENABLE_CORS: "true"
+    ports:
+      - "8108:8108"
+    volumes:
+      - stayfinder_typesensedata:/data
+
+  minio:
+    image: minio/minio:latest
+    container_name: stayfinder-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - stayfinder_miniodata:/data
+
+  pgbouncer:
+    image: edoburu/pgbouncer:latest
+    container_name: stayfinder-pgbouncer
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://stayfinder:stayfinder@postgres:5432/stayfinder
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: "1000"
+      DEFAULT_POOL_SIZE: "25"
+    ports:
+      - "6432:5432"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: stayfinder-lb
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/api/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  stayfinder_pgdata:
+  stayfinder_redisdata:
+  stayfinder_typesensedata:
+  stayfinder_miniodata:

@@ -1,0 +1,42 @@
+# dependencies
+node_modules
+.pnpm-store
+
+# next.js
+.next/
+out/
+build/
+dist/
+
+# turbo
+.turbo
+
+# env
+.env
+.env.*
+!.env.example
+
+# expo
+.expo/
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pem
+
+# blender backups
+*.blend1
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# os
+.DS_Store
+Thumbs.db
+
+# testing
+playwright-report/
+test-results/
+coverage/
