@@ -13,27 +13,6 @@ import {
 } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import {
-  Bell,
-  Briefcase,
-  Building2,
-  CheckCircle2,
-  ChevronRight,
-  Eye,
-  EyeOff,
-  FileText,
-  Heart,
-  LayoutDashboard,
-  LogOut,
-  MessageSquare,
-  Pencil,
-  PlusCircle,
-  Scale,
-  Search,
-  ShieldCheck,
-  Trash2,
-  X,
-} from "lucide-react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import type { UserRole } from "@stayfinder/validators";
 import { ScreenHeader } from "@/components/screen-header";
@@ -323,7 +302,7 @@ export default function ProfileScreen() {
               }}
               style={[styles.headerEditBtn, { backgroundColor: c.gold }]}
             >
-              <Pencil size={13} color="#FFFFFF" />
+              <Ionicons name="pencil" size={13} color="#FFFFFF" />
               <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "700" }}>Edit</Text>
             </Pressable>
           ) : null
@@ -339,7 +318,7 @@ export default function ProfileScreen() {
                 <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "600" }}>
                   {user.phone || user.email || "Verified"}
                 </Text>
-                <CheckCircle2 size={14} color={c.gold} />
+                <Ionicons name="checkmark-circle" size={14} color={c.gold} />
               </View>
               <Text style={{ color: c.headerSubtle, fontSize: 12, marginTop: 2 }}>
                 {isOwnerMode ? "Room Publisher" : "Stay Finder"} · {preferredCity}
@@ -415,7 +394,7 @@ export default function ProfileScreen() {
                 ]}
               >
                 <View style={[styles.prefIcon, { backgroundColor: c.amberBg }]}>
-                  <LayoutDashboard size={18} color={c.goldDark} />
+                  <Ionicons name="grid-outline" size={18} color={c.goldDark} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.prefTitle, { color: c.text }]}>
@@ -425,7 +404,7 @@ export default function ProfileScreen() {
                     Post rooms, set house rules &amp; confirm tenant visit requests
                   </Text>
                 </View>
-                <ChevronRight size={18} color={c.textSubtle} />
+                <Ionicons name="chevron-forward" size={18} color={c.textSubtle} />
               </Pressable>
 
               {/* Owner KYC Verification Card */}
@@ -449,7 +428,8 @@ export default function ProfileScreen() {
                     },
                   ]}
                 >
-                  <ShieldCheck
+                  <Ionicons
+                    name="shield-checkmark-outline"
                     size={18}
                     color={
                       ownerKyc?.kycStatus === "verified" ? c.emeraldText : c.aubergine
@@ -470,7 +450,7 @@ export default function ProfileScreen() {
                       : "Submit property/ID reference for Verified badge"}
                   </Text>
                 </View>
-                <ChevronRight size={18} color={c.textSubtle} />
+                <Ionicons name="chevron-forward" size={18} color={c.textSubtle} />
               </Pressable>
 
               {/* Publisher Menu */}
@@ -484,33 +464,33 @@ export default function ProfileScreen() {
                   onPress={() => router.push("/(tabs)/owner")}
                   style={[styles.menuRow, { borderBottomColor: c.borderSoft }]}
                 >
-                  <PlusCircle size={18} color={c.goldDark} />
+                  <Ionicons name="add-circle-outline" size={18} color={c.goldDark} />
                   <Text style={[styles.menuText, { color: c.text }]}>
                     Owner Dashboard &amp; Leads
                   </Text>
-                  <ChevronRight size={17} color={c.textSubtle} />
+                  <Ionicons name="chevron-forward" size={17} color={c.textSubtle} />
                 </Pressable>
 
                 <Pressable
                   onPress={() => router.push("/(tabs)/admin")}
                   style={[styles.menuRow, { borderBottomColor: c.borderSoft }]}
                 >
-                  <ShieldCheck size={18} color={c.aubergine} />
+                  <Ionicons name="shield-checkmark-outline" size={18} color={c.aubergine} />
                   <Text style={[styles.menuText, { color: c.text }]}>
                     Moderation &amp; KYC Panel
                   </Text>
-                  <ChevronRight size={17} color={c.textSubtle} />
+                  <Ionicons name="chevron-forward" size={17} color={c.textSubtle} />
                 </Pressable>
 
                 <Pressable
                   onPress={() => router.push("/privacy")}
                   style={styles.menuRowNoBorder}
                 >
-                  <FileText size={18} color={c.aubergine} />
+                  <Ionicons name="document-text-outline" size={18} color={c.aubergine} />
                   <Text style={[styles.menuText, { color: c.text }]}>
                     Privacy Policy &amp; Housing Rules
                   </Text>
-                  <ChevronRight size={17} color={c.textSubtle} />
+                  <Ionicons name="chevron-forward" size={17} color={c.textSubtle} />
                 </Pressable>
               </View>
 
@@ -518,7 +498,7 @@ export default function ProfileScreen() {
                 onPress={() => setUser(null)}
                 style={[styles.signOutBtn, { borderColor: c.borderSoft, backgroundColor: c.card }]}
               >
-                <LogOut size={16} color={c.danger} />
+                <Ionicons name="log-out-outline" size={16} color={c.danger} />
                 <Text style={{ color: c.danger, fontWeight: "600", fontSize: 14 }}>Sign Out</Text>
               </Pressable>
 
@@ -552,7 +532,7 @@ export default function ProfileScreen() {
                 }}
                 style={[styles.signOutBtn, { borderColor: c.dangerBg, backgroundColor: c.dangerBg }]}
               >
-                <Trash2 size={16} color={c.danger} />
+                <Ionicons name="trash-outline" size={16} color={c.danger} />
                 <Text style={{ color: c.danger, fontWeight: "600", fontSize: 14 }}>
                   Delete Account &amp; Data
                 </Text>
@@ -612,7 +592,7 @@ export default function ProfileScreen() {
                 ]}
               >
                 <View style={[styles.prefIcon, { backgroundColor: c.emeraldBg }]}>
-                  <Briefcase size={18} color={c.emeraldText} />
+                  <Ionicons name="briefcase-outline" size={18} color={c.emeraldText} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.prefTitle, { color: c.text }]}>
@@ -624,7 +604,7 @@ export default function ProfileScreen() {
                     {preferredCity} · Budget up to ₹{Number(budgetMax || 12000).toLocaleString("en-IN")}/mo
                   </Text>
                 </View>
-                <ChevronRight size={18} color={c.textSubtle} />
+                <Ionicons name="chevron-forward" size={18} color={c.textSubtle} />
               </Pressable>
 
               {/* Owner KYC Verification Card */}
@@ -648,7 +628,8 @@ export default function ProfileScreen() {
                     },
                   ]}
                 >
-                  <ShieldCheck
+                  <Ionicons
+                    name="shield-checkmark-outline"
                     size={18}
                     color={
                       ownerKyc?.kycStatus === "verified" ? c.emeraldText : c.aubergine
@@ -669,7 +650,7 @@ export default function ProfileScreen() {
                       : "Submit property/ID reference for Verified badge"}
                   </Text>
                 </View>
-                <ChevronRight size={18} color={c.textSubtle} />
+                <Ionicons name="chevron-forward" size={18} color={c.textSubtle} />
               </Pressable>
 
               {/* My Visit Requests Folder (Seekers) */}
@@ -784,7 +765,7 @@ export default function ProfileScreen() {
                                   gap: 4,
                                 }}
                               >
-                                <MessageSquare size={11} color={c.aubergine} />
+                                <Ionicons name="chatbubble-outline" size={11} color={c.aubergine} />
                                 <Text style={{ fontSize: 10, fontWeight: "700", color: c.aubergine }}>
                                   Chat
                                 </Text>
@@ -838,7 +819,7 @@ export default function ProfileScreen() {
                   ]}
                 >
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <Bell size={15} color={c.aubergine} />
+                    <Ionicons name="notifications-outline" size={15} color={c.aubergine} />
                     <Text style={{ color: c.text, fontSize: 14, fontWeight: "700" }}>
                       Saved Search Alerts ({savedSearches.length})
                     </Text>
@@ -874,7 +855,7 @@ export default function ProfileScreen() {
                         }}
                         hitSlop={8}
                       >
-                        <Trash2 size={15} color={c.textSubtle} />
+                        <Ionicons name="trash-outline" size={15} color={c.textSubtle} />
                       </Pressable>
                     </View>
                   ))}
@@ -892,29 +873,29 @@ export default function ProfileScreen() {
                   onPress={() => router.push("/(tabs)/saved")}
                   style={[styles.menuRow, { borderBottomColor: c.borderSoft }]}
                 >
-                  <Heart size={18} color={c.aubergine} />
+                  <Ionicons name="heart-outline" size={18} color={c.aubergine} />
                   <Text style={[styles.menuText, { color: c.text }]}>Saved Shortlist</Text>
-                  <ChevronRight size={17} color={c.textSubtle} />
+                  <Ionicons name="chevron-forward" size={17} color={c.textSubtle} />
                 </Pressable>
 
                 <Pressable
                   onPress={() => router.push("/compare")}
                   style={[styles.menuRow, { borderBottomColor: c.borderSoft }]}
                 >
-                  <Scale size={18} color={c.aubergine} />
+                  <Ionicons name="scale-outline" size={18} color={c.aubergine} />
                   <Text style={[styles.menuText, { color: c.text }]}>Compare Rooms</Text>
-                  <ChevronRight size={17} color={c.textSubtle} />
+                  <Ionicons name="chevron-forward" size={17} color={c.textSubtle} />
                 </Pressable>
 
                 <Pressable
                   onPress={() => router.push("/privacy")}
                   style={styles.menuRowNoBorder}
                 >
-                  <FileText size={18} color={c.aubergine} />
+                  <Ionicons name="document-text-outline" size={18} color={c.aubergine} />
                   <Text style={[styles.menuText, { color: c.text }]}>
                     Privacy Policy &amp; Housing Rules
                   </Text>
-                  <ChevronRight size={17} color={c.textSubtle} />
+                  <Ionicons name="chevron-forward" size={17} color={c.textSubtle} />
                 </Pressable>
               </View>
 
@@ -922,7 +903,7 @@ export default function ProfileScreen() {
                 onPress={() => setUser(null)}
                 style={[styles.signOutBtn, { borderColor: c.borderSoft, backgroundColor: c.card }]}
               >
-                <LogOut size={16} color={c.danger} />
+                <Ionicons name="log-out-outline" size={16} color={c.danger} />
                 <Text style={{ color: c.danger, fontWeight: "600", fontSize: 14 }}>Sign Out</Text>
               </Pressable>
 
@@ -956,7 +937,7 @@ export default function ProfileScreen() {
                 }}
                 style={[styles.signOutBtn, { borderColor: c.dangerBg, backgroundColor: c.dangerBg }]}
               >
-                <Trash2 size={16} color={c.danger} />
+                <Ionicons name="trash-outline" size={16} color={c.danger} />
                 <Text style={{ color: c.danger, fontWeight: "600", fontSize: 14 }}>
                   Delete Account &amp; Data
                 </Text>
@@ -989,7 +970,8 @@ export default function ProfileScreen() {
                     },
                   ]}
                 >
-                  <Search
+                  <Ionicons
+                    name="search-outline"
                     size={16}
                     color={authRole === "seeker" ? c.aubergine : c.textMuted}
                   />
@@ -1017,7 +999,8 @@ export default function ProfileScreen() {
                     },
                   ]}
                 >
-                  <Building2
+                  <Ionicons
+                    name="business-outline"
                     size={16}
                     color={authRole === "owner" ? c.goldDark : c.textMuted}
                   />
@@ -1133,9 +1116,9 @@ export default function ProfileScreen() {
                         hitSlop={8}
                       >
                         {showPassword ? (
-                          <EyeOff size={18} color={c.textMuted} />
+                          <Ionicons name="eye-off-outline" size={18} color={c.textMuted} />
                         ) : (
-                          <Eye size={18} color={c.textMuted} />
+                          <Ionicons name="eye-outline" size={18} color={c.textMuted} />
                         )}
                       </Pressable>
                     </View>
@@ -1306,7 +1289,7 @@ export default function ProfileScreen() {
                 Edit Profile &amp; Preferences
               </Text>
               <Pressable onPress={() => setEditOpen(false)}>
-                <X size={20} color={c.textMuted} />
+                <Ionicons name="close" size={20} color={c.textMuted} />
               </Pressable>
             </View>
 
@@ -1401,7 +1384,7 @@ export default function ProfileScreen() {
             <View style={styles.sheetHeader}>
               <Text style={[styles.sheetTitle, { color: c.text }]}>Owner KYC Verification</Text>
               <Pressable onPress={() => setKycOpen(false)}>
-                <X size={20} color={c.textMuted} />
+                <Ionicons name="close" size={20} color={c.textMuted} />
               </Pressable>
             </View>
             <Text style={[styles.fieldLabel, { color: c.textMuted }]}>

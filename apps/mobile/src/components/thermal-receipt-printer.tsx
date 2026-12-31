@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -7,9 +7,10 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
-import { CheckCircle2, Scissors } from "lucide-react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Svg, { Path } from "react-native-svg";
-import { useAppColors } from "@/theme/tokens";
+import { AppButton } from "@/components/ui/app-button";
+import { FONT_FAMILY, RADIUS, SHADOW, useAppColors } from "@/theme/tokens";
 
 export interface BookingReceiptData {
   id: string;
@@ -104,7 +105,7 @@ export function ThermalReceiptPrinter({
       <View style={styles.backdrop}>
         <View style={styles.wrapper}>
           {/* Printer Head Housing */}
-          <View style={[styles.printerBody, { backgroundColor: "#23192D", borderColor: "#4A3660" }]}>
+          <View style={[styles.printerBody, SHADOW.lg, { backgroundColor: "#23192D", borderColor: "#4A3660" }]}>
             <View style={styles.printerTopRow}>
               <View style={styles.ledRow}>
                 <View style={[styles.ledDot, { backgroundColor: "#10B981" }]} />
@@ -120,9 +121,9 @@ export function ThermalReceiptPrinter({
             <Animated.View style={[styles.paperCard, paperStyle]}>
               <ScrollView showsVerticalScrollIndicator={false}>
                 <View style={styles.receiptHeader}>
-                  <View style={styles.paidBadge}>
-                    <CheckCircle2 size={14} color="#047857" />
-                    <Text style={styles.paidText}>PAYMENT CONFIRMED</Text>
+                  <View style={[styles.paidBadge, { backgroundColor: c.emeraldBg }]}>
+                    <Ionicons name="checkmark-circle" size={14} color={c.emeraldText} />
+                    <Text style={[styles.paidText, { color: c.emeraldText }]}>PAYMENT CONFIRMED</Text>
                   </View>
                   <Text style={styles.receiptTitle}>STAYFINDER INDIA</Text>
                   <Text style={styles.receiptMeta}>Ref: {receipt.paymentRef}</Text>
@@ -208,13 +209,14 @@ export function ThermalReceiptPrinter({
             </Animated.View>
           </View>
 
-          <Pressable
+          <AppButton
+            label="Tear Off Receipt"
             onPress={handleTearOff}
-            style={[styles.tearBtn, { backgroundColor: c.gold }]}
-          >
-            <Scissors size={16} color="#FFFFFF" />
-            <Text style={styles.tearBtnText}>Tear Off Receipt</Text>
-          </Pressable>
+            variant="accent"
+            size="lg"
+            leftIcon="cut-outline"
+            style={styles.tearBtn}
+          />
         </View>
       </View>
     </Modal>
@@ -259,15 +261,15 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   printerBrand: {
+    fontFamily: FONT_FAMILY.bold,
     color: "#E9D5FF",
     fontSize: 11,
-    fontWeight: "700",
     letterSpacing: 1,
   },
   printerModel: {
+    fontFamily: FONT_FAMILY.semiBold,
     color: "#9E8FB2",
     fontSize: 10,
-    fontWeight: "600",
   },
   slot: {
     height: 8,
@@ -304,18 +306,18 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   paidText: {
-    color: "#047857",
+    fontFamily: FONT_FAMILY.bold,
     fontSize: 10,
-    fontWeight: "800",
     letterSpacing: 0.6,
   },
   receiptTitle: {
+    fontFamily: FONT_FAMILY.extraBold,
     fontSize: 15,
-    fontWeight: "800",
     color: "#1F1629",
     letterSpacing: 0.8,
   },
   receiptMeta: {
+    fontFamily: FONT_FAMILY.regular,
     fontSize: 11,
     color: "#6B5E7B",
     fontVariant: ["tabular-nums"],
@@ -331,18 +333,19 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   sectionLabel: {
+    fontFamily: FONT_FAMILY.bold,
     fontSize: 10,
-    fontWeight: "700",
     color: "#8E809E",
     letterSpacing: 0.8,
     marginBottom: 2,
   },
   boldValue: {
+    fontFamily: FONT_FAMILY.bold,
     fontSize: 13,
-    fontWeight: "700",
     color: "#1F1629",
   },
   subValue: {
+    fontFamily: FONT_FAMILY.regular,
     fontSize: 11,
     color: "#6B5E7B",
   },
@@ -353,12 +356,13 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   monoLabel: {
+    fontFamily: FONT_FAMILY.regular,
     fontSize: 12,
     color: "#524663",
   },
   monoVal: {
+    fontFamily: FONT_FAMILY.semiBold,
     fontSize: 12,
-    fontWeight: "600",
     color: "#1F1629",
     fontVariant: ["tabular-nums"],
   },
@@ -369,16 +373,17 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   totalLabel: {
+    fontFamily: FONT_FAMILY.bold,
     fontSize: 13,
-    fontWeight: "800",
     color: "#1F1629",
   },
   totalValue: {
+    fontFamily: FONT_FAMILY.extraBold,
     fontSize: 18,
-    fontWeight: "800",
     fontVariant: ["tabular-nums"],
   },
   footerNote: {
+    fontFamily: FONT_FAMILY.regular,
     fontSize: 10,
     color: "#7A6D8B",
     textAlign: "center",
@@ -394,17 +399,7 @@ const styles = StyleSheet.create({
   },
   tearBtn: {
     marginTop: 22,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingHorizontal: 24,
-    paddingVertical: 13,
-    borderRadius: 999,
-  },
-  tearBtnText: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "700",
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 26,
   },
 });

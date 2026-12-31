@@ -1,28 +1,32 @@
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { FileText, Lock, MapPin, ShieldCheck } from "lucide-react-native";
-import { useAppColors } from "@/theme/tokens";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { FONT_FAMILY, RADIUS, SHADOW, TYPOGRAPHY, useAppColors } from "@/theme/tokens";
 
-const SECTIONS = [
+const SECTIONS: {
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  title: string;
+  body: string;
+}[] = [
   {
-    icon: Lock,
+    icon: "lock-closed-outline",
     title: "1. Information We Collect",
-    body: "When you sign in with Phone OTP, we store your mobile number, name, and account role in PostgreSQL. Room seekers may optionally save a preferred city, occupation, and budget. Property owners provide room titles, detailed descriptions, rent, deposit, address, rules, and photos.",
+    body: "When you sign in with Google, Email, or Phone OTP, we store your contact details, name, and account role securely in AWS PostgreSQL. Room seekers may optionally save a preferred city, occupation, and budget. Property owners provide room details, pricing, address, rules, and photos.",
   },
   {
-    icon: MapPin,
+    icon: "location-outline",
     title: "2. Location & GPS Usage",
     body: "GPS coordinates are accessed only when you tap 'Near Me' or the locate arrow to calculate distances to vacant rooms. We do not track your background location.",
   },
   {
-    icon: FileText,
+    icon: "document-text-outline",
     title: "3. Listing Rules & Regulations",
     body: "All posted rooms must show accurate monthly rent, security deposit, and real photos. Owners must disclose house rules (notice period, curfew, visitor policy, and ID proof requirements) upfront. Duplicate, misleading, or discriminatory listings are removed by moderation.",
   },
   {
-    icon: ShieldCheck,
+    icon: "shield-checkmark-outline",
     title: "4. Data Protection & Your Rights",
-    body: "Owner phone numbers are masked on public cards until you initiate a call, WhatsApp message, or visit request. You can update your profile preferences or sign out anytime from the Profile tab.",
+    body: "Owner phone numbers stay protected until your selected visibility condition is met. You can update your profile preferences, sign out, or permanently delete your account anytime from the Profile tab.",
   },
 ];
 
@@ -33,13 +37,9 @@ export default function PrivacyScreen() {
     <ScrollView
       style={[styles.screen, { backgroundColor: c.bg }]}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
     >
-      <View
-        style={[
-          styles.banner,
-          { backgroundColor: c.aubergine, shadowColor: c.aubergineDark },
-        ]}
-      >
+      <View style={[styles.banner, { backgroundColor: c.aubergine }, SHADOW.lg]}>
         <Text style={[styles.eyebrow, { color: c.headerSubtle }]}>LEGAL &amp; COMPLIANCE</Text>
         <Text style={styles.title}>Privacy Policy &amp; Housing Rules</Text>
         <Text style={[styles.subtitle, { color: c.headerSubtle }]}>
@@ -48,26 +48,24 @@ export default function PrivacyScreen() {
       </View>
 
       <View style={styles.list}>
-        {SECTIONS.map((sec) => {
-          const Icon = sec.icon;
-          return (
-            <View
-              key={sec.title}
-              style={[
-                styles.card,
-                { backgroundColor: c.card, borderColor: c.borderSoft, shadowColor: c.aubergine },
-              ]}
-            >
-              <View style={styles.cardHeader}>
-                <View style={[styles.iconBox, { backgroundColor: c.emeraldBg }]}>
-                  <Icon size={16} color={c.emeraldText} />
-                </View>
-                <Text style={[styles.cardTitle, { color: c.text }]}>{sec.title}</Text>
+        {SECTIONS.map((sec) => (
+          <View
+            key={sec.title}
+            style={[
+              styles.card,
+              { backgroundColor: c.card, borderColor: c.borderSoft },
+              SHADOW.sm,
+            ]}
+          >
+            <View style={styles.cardHeader}>
+              <View style={[styles.iconBox, { backgroundColor: c.emeraldBg }]}>
+                <Ionicons name={sec.icon} size={17} color={c.emeraldText} />
               </View>
-              <Text style={[styles.cardBody, { color: c.textMuted }]}>{sec.body}</Text>
+              <Text style={[styles.cardTitle, { color: c.text }]}>{sec.title}</Text>
             </View>
-          );
-        })}
+            <Text style={[styles.cardBody, { color: c.textMuted }]}>{sec.body}</Text>
+          </View>
+        ))}
       </View>
     </ScrollView>
   );
@@ -77,33 +75,28 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingBottom: 40 },
   banner: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 24,
+    paddingHorizontal: 22,
+    paddingTop: 22,
+    paddingBottom: 26,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 16,
-    elevation: 6,
   },
   eyebrow: {
-    fontSize: 11,
-    fontWeight: "600",
-    letterSpacing: 1.1,
-    textTransform: "uppercase",
-    marginBottom: 4,
+    ...TYPOGRAPHY.eyebrow,
+    marginBottom: 6,
   },
   title: {
-    fontSize: 22,
-    fontWeight: "700",
+    ...TYPOGRAPHY.display,
+    fontSize: 23,
+    lineHeight: 29,
     color: "#FFFFFF",
-    letterSpacing: -0.3,
   },
   subtitle: {
-    fontSize: 13,
-    lineHeight: 19,
+    fontFamily: FONT_FAMILY.regular,
+    fontSize: 13.5,
+    lineHeight: 20,
     marginTop: 6,
+    opacity: 0.88,
   },
   list: {
     padding: 16,
@@ -111,32 +104,30 @@ const styles = StyleSheet.create({
   },
   card: {
     padding: 16,
-    borderRadius: 20,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
     gap: 8,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.06,
-    shadowRadius: 14,
-    elevation: 2,
   },
   cardHeader: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 11,
   },
   iconBox: {
-    width: 32,
-    height: 32,
+    width: 34,
+    height: 34,
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
   cardTitle: {
+    fontFamily: FONT_FAMILY.semiBold,
     fontSize: 15,
-    fontWeight: "700",
+    letterSpacing: -0.2,
     flex: 1,
   },
   cardBody: {
+    fontFamily: FONT_FAMILY.regular,
     fontSize: 13,
     lineHeight: 20,
   },

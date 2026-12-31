@@ -159,6 +159,30 @@ export const MOTION = {
   springGentle: { damping: 18, stiffness: 220, mass: 0.9 },
 } as const;
 
+export const SHADOW = {
+  sm: {
+    shadowColor: "#241B2F",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  md: {
+    shadowColor: "#241B2F",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.07,
+    shadowRadius: 14,
+    elevation: 3,
+  },
+  lg: {
+    shadowColor: "#191221",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.14,
+    shadowRadius: 22,
+    elevation: 6,
+  },
+} as const;
+
 export function useAppColors() {
   useColorScheme();
   return LIGHT_COLORS;

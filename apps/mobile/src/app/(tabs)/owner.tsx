@@ -14,7 +14,6 @@ import * as ImagePicker from "expo-image-picker";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Eye, Inbox, MapPin, MessageSquare, Plus, ShieldCheck, Upload, Users, X } from "lucide-react-native";
 import type { SeedListingRecord } from "@stayfinder/db/seed-catalog";
 import { SpringPressable } from "@/components/motion";
 import { ScreenHeader } from "@/components/screen-header";
@@ -438,7 +437,7 @@ export default function OwnerScreen() {
             onPress={() => setWizardOpen(true)}
             style={[styles.addBtn, { backgroundColor: c.gold }]}
           >
-            <Plus size={15} color="#FFFFFF" />
+            <Ionicons name="add" size={16} color="#FFFFFF" />
             <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 12 }}>Add Room</Text>
           </Pressable>
         }
@@ -468,7 +467,7 @@ export default function OwnerScreen() {
               { backgroundColor: tab === "leads" ? c.gold : c.headerPillBg },
             ]}
           >
-            <Inbox size={13} color={tab === "leads" ? "#FFFFFF" : c.headerSubtle} />
+            <Ionicons name="mail-outline" size={13} color={tab === "leads" ? "#FFFFFF" : c.headerSubtle} />
             <Text
               style={{
                 color: tab === "leads" ? "#FFFFFF" : c.headerSubtle,
@@ -491,7 +490,7 @@ export default function OwnerScreen() {
           ]}
         >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Users size={15} color={c.gold} />
+            <Ionicons name="people-outline" size={15} color={c.gold} />
             <Text style={{ color: c.headerSubtle, fontSize: 11, fontWeight: "700", letterSpacing: 0.8 }}>
               LIVE SEEKER DEMAND ({city.toUpperCase()})
             </Text>
@@ -550,7 +549,7 @@ export default function OwnerScreen() {
                     </Text>
                   </View>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                    <Eye size={13} color={c.textSubtle} />
+                    <Ionicons name="eye-outline" size={13} color={c.textSubtle} />
                     <Text style={{ color: c.textMuted, fontSize: 12, fontWeight: "500" }}>
                       {item.viewsCount} views
                     </Text>
@@ -568,7 +567,7 @@ export default function OwnerScreen() {
 
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 4 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                    <MapPin size={12} color={c.emerald} />
+                    <Ionicons name="location-outline" size={12} color={c.emerald} />
                     <Text style={{ color: c.textMuted, fontSize: 12 }}>
                       {item.area}, {item.city}
                     </Text>
@@ -830,7 +829,7 @@ export default function OwnerScreen() {
                   },
                 ]}
               >
-                <MessageSquare size={14} color={c.aubergine} />
+                <Ionicons name="chatbubble-outline" size={14} color={c.aubergine} />
                 <Text style={{ color: c.aubergine, fontSize: 12, fontWeight: "700" }}>
                   {l.status === "closed" ? "View Closed Ticket Chat" : "Ticket Chat with Seeker"}
                 </Text>
@@ -906,7 +905,7 @@ export default function OwnerScreen() {
                 List Room — Step {step} of 3
               </Text>
               <Pressable onPress={() => setWizardOpen(false)}>
-                <X size={20} color={c.textMuted} />
+                <Ionicons name="close" size={20} color={c.textMuted} />
               </Pressable>
             </View>
 
@@ -1298,7 +1297,7 @@ export default function OwnerScreen() {
                     onPress={() => void pickPhoto()}
                     style={[styles.uploadBox, { borderColor: c.border }]}
                   >
-                    <Upload size={16} color={c.aubergine} />
+                    <Ionicons name="cloud-upload-outline" size={16} color={c.aubergine} />
                     <Text style={{ color: c.textMuted, fontSize: 13, fontWeight: "500" }}>
                       {imageUri ? "Photo selected" : "Pick Room Photo from Gallery"}
                     </Text>
@@ -1311,7 +1310,7 @@ export default function OwnerScreen() {
                     }}
                     style={styles.policyNote}
                   >
-                    <ShieldCheck size={14} color={c.emeraldText} />
+                    <Ionicons name="shield-checkmark-outline" size={14} color={c.emeraldText} />
                     <Text style={{ color: c.textMuted, fontSize: 11, flex: 1 }}>
                       Publishing confirms compliance with StayFinder&apos;s{" "}
                       <Text style={{ color: c.aubergine, fontWeight: "700" }}>
@@ -1356,7 +1355,7 @@ export default function OwnerScreen() {
             <View style={styles.sheetHeader}>
               <Text style={[styles.sheetTitle, { color: c.text }]}>Edit Property Details</Text>
               <Pressable onPress={() => setEditingItem(null)}>
-                <X size={20} color={c.textMuted} />
+                <Ionicons name="close" size={20} color={c.textMuted} />
               </Pressable>
             </View>
             <ScrollView style={{ maxHeight: 460 }} contentContainerStyle={{ gap: 10 }}>
@@ -1442,7 +1441,7 @@ export default function OwnerScreen() {
           elevation: 8,
         }}
       >
-        <Plus size={18} color={c.gold} />
+        <Ionicons name="add" size={18} color={c.gold} />
         <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 14 }}>
           Add Room
         </Text>

@@ -1,10 +1,11 @@
 import React from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, CheckCircle2 } from "lucide-react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { AppButton } from "@/components/ui/app-button";
 import { ScreenHeader } from "@/components/screen-header";
 import { fetchListingsApi, patchListingApi } from "@/services/api";
-import { useAppColors } from "@/theme/tokens";
+import { FONT_FAMILY, RADIUS, SHADOW, TYPOGRAPHY, useAppColors } from "@/theme/tokens";
 
 export default function AdminScreen() {
   const c = useAppColors();
@@ -34,14 +35,17 @@ export default function AdminScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: c.bg }]}>
       <ScreenHeader eyebrow="MODERATION" title="Review Queue">
-        <Text style={{ color: c.headerSubtle, fontSize: 13, fontWeight: "500" }}>
+        <Text style={[styles.headerSub, { color: c.headerSubtle }]}>
           Verify owner KYC and remove spam listings
         </Text>
       </ScreenHeader>
 
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 108 }}>
-        <Text style={{ color: c.textMuted, fontSize: 11, fontWeight: "700", letterSpacing: 0.8 }}>
-          LISTINGS MODERATION QUEUE
+      <ScrollView
+        contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 108 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={[styles.sectionEyebrow, { color: c.textMuted }]}>
+          LISTINGS MODERATION QUEUE · {items.length}
         </Text>
 
         {items.map((item) => (
@@ -49,32 +53,60 @@ export default function AdminScreen() {
             key={item.id}
             style={[
               styles.card,
-              { backgroundColor: c.card, borderColor: c.borderSoft, shadowColor: c.aubergine },
+              { backgroundColor: c.card, borderColor: c.borderSoft },
+              SHADOW.sm,
             ]}
           >
-            <Text style={{ color: c.text, fontWeight: "700", fontSize: 15 }}>{item.title}</Text>
-            <Text style={{ color: c.textMuted, fontSize: 12 }}>
-              {item.ownerName} · {item.city} · {item.verified ? "KYC Verified" : "Pending KYC"}
-            </Text>
-            <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
-              {!item.verified ? (
-                <Pressable
-                  onPress={() => void handleVerify(item.id)}
-                  style={[styles.actionBtn, { borderColor: c.emerald, backgroundColor: c.emeraldBg }]}
-                >
-                  <CheckCircle2 size={14} color={c.emeraldText} />
-                  <Text style={{ color: c.emeraldText, fontSize: 12, fontWeight: "700" }}>
-                    Verify KYC
-                  </Text>
-                </Pressable>
-              ) : null}
-              <Pressable
-                onPress={() => void handleBlock(item.id)}
-                style={[styles.actionBtn, { borderColor: c.danger, backgroundColor: c.dangerBg }]}
+            <View style={styles.cardTop}>
+              <View style={{ flex: 1, gap: 3 }}>
+                <Text style={[styles.itemTitle, { color: c.text }]} numberOfLines={1}>
+                  {item.title}
+                </Text>
+                <Text style={[styles.itemMeta, { color: c.textMuted }]}>
+                  {item.ownerName} · {item.city}
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.statusBadge,
+                  { backgroundColor: item.verified ? c.emeraldBg : c.amberBg },
+                ]}
               >
-                <Ban size={14} color={c.danger} />
-                <Text style={{ color: c.danger, fontSize: 12, fontWeight: "700" }}>Block</Text>
-              </Pressable>
+                <Ionicons
+                  name={item.verified ? "shield-checkmark" : "time-outline"}
+                  size={12}
+                  color={item.verified ? c.emeraldText : c.amberText}
+                />
+                <Text
+                  style={[
+                    styles.statusText,
+                    { color: item.verified ? c.emeraldText : c.amberText },
+                  ]}
+                >
+                  {item.verified ? "Verified" : "Pending"}
+                </Text>
+              </View>
+            </View>
+
+            <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
+              {!item.verified ? (
+                <AppButton
+                  label="Verify KYC"
+                  size="sm"
+                  variant="primary"
+                  leftIcon="checkmark-circle-outline"
+                  onPress={() => void handleVerify(item.id)}
+                  style={{ flex: 1 }}
+                />
+              ) : null}
+              <AppButton
+                label="Block"
+                size="sm"
+                variant="danger"
+                leftIcon="ban-outline"
+                onPress={() => void handleBlock(item.id)}
+                style={!item.verified ? undefined : { flex: 1 }}
+              />
             </View>
           </View>
         ))}
@@ -85,23 +117,43 @@ export default function AdminScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  headerSub: {
+    fontFamily: FONT_FAMILY.medium,
+    fontSize: 13,
+  },
+  sectionEyebrow: {
+    ...TYPOGRAPHY.eyebrow,
+    marginBottom: 2,
+  },
   card: {
     padding: 16,
-    borderRadius: 22,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
-    gap: 5,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 3,
   },
-  actionBtn: {
+  cardTop: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+  },
+  itemTitle: {
+    fontFamily: FONT_FAMILY.semiBold,
+    fontSize: 15,
+    letterSpacing: -0.2,
+  },
+  itemMeta: {
+    fontFamily: FONT_FAMILY.regular,
+    fontSize: 12.5,
+  },
+  statusBadge: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 10,
-    borderWidth: 1,
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+  },
+  statusText: {
+    fontFamily: FONT_FAMILY.semiBold,
+    fontSize: 11,
   },
 });
