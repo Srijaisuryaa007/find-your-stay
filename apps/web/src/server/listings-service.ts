@@ -868,13 +868,13 @@ export async function upsertUserByGoogle(input: {
     .limit(1);
 
   if (existing[0]) {
-    if (existing[0].role !== input.role || (input.image && !existing[0].image)) {
+    // Preserve the account's permanent saved role (owner vs seeker) on sign-in
+    if (input.image && !existing[0].image) {
       const updated = await db
         .update(users)
         .set({
-          role: input.role,
-          ...(input.name ? { name: input.name } : {}),
-          ...(input.image ? { image: input.image } : {}),
+          ...(input.name && !existing[0].name ? { name: input.name } : {}),
+          image: input.image,
           updatedAt: new Date(),
         })
         .where(eq(users.id, existing[0].id))

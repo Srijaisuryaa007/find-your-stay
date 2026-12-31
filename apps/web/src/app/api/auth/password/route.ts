@@ -154,18 +154,12 @@ export async function POST(req: Request) {
       );
     }
 
-    if (existing.role !== parsed.data.role) {
-      await db
-        .update(users)
-        .set({ role: parsed.data.role, updatedAt: new Date() })
-        .where(eq(users.id, existing.id));
-    }
-
+    // Preserve the account's permanent saved role (owner vs seeker) on sign-in
     const token = signSessionToken({
       id: existing.id,
       phone: existing.phone ?? "",
       email: existing.email,
-      role: parsed.data.role,
+      role: existing.role,
     });
 
     return NextResponse.json({
@@ -175,7 +169,7 @@ export async function POST(req: Request) {
         phone: existing.phone ?? "",
         email: existing.email,
         name: existing.name ?? "User",
-        role: parsed.data.role,
+        role: existing.role,
       },
     });
   } catch {

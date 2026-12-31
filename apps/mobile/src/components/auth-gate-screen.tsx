@@ -208,13 +208,16 @@ export function AuthGateScreen({ onAuthenticated }: AuthGateScreenProps) {
 
   function completeAuth(verifiedUser: Parameters<typeof setUser>[0], token: string) {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    // Always route according to the account's saved database role (never overwrite with wizard step)
+    const resolvedEnv: "seeker" | "owner" =
+      verifiedUser?.role === "owner" ? "owner" : "seeker";
     setAuthToken(token);
     setUser(verifiedUser);
-    setOnboardingIntent(role);
+    setOnboardingIntent(resolvedEnv);
     setPassword("");
     setOtp("");
     setOtpStep("phone");
-    onAuthenticated(role);
+    onAuthenticated(resolvedEnv);
   }
 
   async function handlePasswordSubmit() {
