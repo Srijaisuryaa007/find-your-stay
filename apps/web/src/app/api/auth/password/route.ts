@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db, eq, users } from "@stayfinder/db";
-import { UserRoleSchema } from "@stayfinder/validators";
 import {
   hashPassword,
   normalizeIndianPhone,
@@ -10,12 +9,14 @@ import {
 } from "@/server/auth-session";
 import { checkRateLimit } from "@/server/rate-limit";
 
+const PublicRoleSchema = z.enum(["seeker", "owner"]);
+
 const PasswordAuthSchema = z.object({
   mode: z.enum(["signin", "signup"]),
   identifier: z.string().trim().min(3, "Enter your email or mobile number").max(120),
   password: z.string().min(6, "Password must be at least 6 characters").max(100),
   name: z.string().trim().min(2, "Enter your full name").max(80).optional(),
-  role: UserRoleSchema.default("seeker"),
+  role: PublicRoleSchema.default("seeker"),
 });
 
 function parseIdentifier(raw: string): { kind: "email" | "phone"; value: string } | null {

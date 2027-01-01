@@ -10,10 +10,17 @@ export async function GET(req: Request) {
   const stateRaw = searchParams.get("state") ?? "";
 
   let redirectTo = "stayfinder://auth/callback";
+  const allowedOrigin = (
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://find-your-stay.amplify.app"
+  ).replace(/\/+$/, "");
+
   try {
     if (stateRaw) {
       const decoded = Buffer.from(stateRaw, "base64url").toString("utf8");
-      if (decoded.startsWith("exp://") || decoded.startsWith("stayfinder://") || decoded.startsWith("https://")) {
+      const isAppScheme = decoded.startsWith("exp://") || decoded.startsWith("stayfinder://");
+      const isOwnOrigin =
+        decoded.startsWith(`${allowedOrigin}/`) || decoded === allowedOrigin;
+      if (isAppScheme || isOwnOrigin) {
         redirectTo = decoded;
       }
     }

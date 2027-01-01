@@ -3,18 +3,27 @@ import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { z } from "zod";
 import { env } from "@/env";
+import { verifySessionToken } from "@/server/auth-session";
 
 const PresignSchema = z.object({
-  filename: z.string().min(1),
-  contentType: z.string().startsWith("image/"),
+  filename: z.string().min(1).max(120),
+  contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
 });
 
 export async function POST(req: Request) {
+  const session = verifySessionToken(req);
+  if (!session) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
+
   try {
     const body = await req.json();
     const parsed = PresignSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: "Invalid upload payload" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Only JPG, PNG, and WebP image uploads are allowed" },
+        { status: 400 },
+      );
     }
 
     const key = `listings/${Date.now()}-${parsed.data.filename.replace(/[^a-zA-Z0-9._-]/g, "_")}`;

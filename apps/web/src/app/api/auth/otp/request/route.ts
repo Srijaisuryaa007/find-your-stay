@@ -30,11 +30,14 @@ export async function POST(req: Request) {
     }
 
     const { code, expiresInSeconds } = issueOtp(parsed.data.phone);
+    const exposeDevCode =
+      process.env.ALLOW_DEV_OTP === "true" ||
+      (process.env.NODE_ENV !== "production" && process.env.OTP_PROVIDER !== "production");
 
     return NextResponse.json({
       ok: true,
       expiresInSeconds,
-      devCode: process.env.OTP_PROVIDER !== "production" ? code : undefined,
+      ...(exposeDevCode ? { devCode: code } : {}),
     });
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });

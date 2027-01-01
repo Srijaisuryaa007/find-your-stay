@@ -9,11 +9,6 @@ const RecoverSchema = z.object({
 });
 
 export async function POST(req: Request) {
-  const rate = await checkRateLimit("auth:recover", 10, 600);
-  if (!rate.allowed) {
-    return NextResponse.json({ error: "Too many recovery attempts" }, { status: 429 });
-  }
-
   const body = await req.json();
   const parsed = RecoverSchema.safeParse(body);
   if (!parsed.success) {
@@ -23,6 +18,12 @@ export async function POST(req: Request) {
   const raw = parsed.data.identifier;
   const isEmail = raw.includes("@");
   const phone = isEmail ? undefined : normalizeIndianPhone(raw);
+
+  const rateKey = `auth:recover:${isEmail ? raw.toLowerCase() : phone}`;
+  const rate = await checkRateLimit(rateKey, 5, 600);
+  if (!rate.allowed) {
+    return NextResponse.json({ error: "Too many recovery attempts" }, { status: 429 });
+  }
 
   const matched = await db
     .select({ id: users.id, phone: users.phone, email: users.email, isDeleted: users.isDeleted })

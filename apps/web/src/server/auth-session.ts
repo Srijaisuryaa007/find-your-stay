@@ -20,6 +20,7 @@ export interface SessionUser {
 
 const globalForAuth = globalThis as unknown as {
   otpStore: Map<string, OtpEntry> | undefined;
+  devSecret: string | undefined;
 };
 
 const otpStore = globalForAuth.otpStore ?? new Map<string, OtpEntry>();
@@ -27,8 +28,20 @@ if (process.env.NODE_ENV !== "production") {
   globalForAuth.otpStore = otpStore;
 }
 
+const VALID_ROLES = new Set<UserRole>(["seeker", "owner", "admin"]);
+
 function getSecret(): string {
-  return process.env.AUTH_SECRET ?? "stayfinder_dev_secret_key_change_in_production_32";
+  const configured = process.env.AUTH_SECRET?.trim();
+  if (configured && configured.length >= 24) {
+    return configured;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET must be set to a strong value (24+ chars) in production.");
+  }
+  if (!globalForAuth.devSecret) {
+    globalForAuth.devSecret = crypto.randomBytes(32).toString("hex");
+  }
+  return globalForAuth.devSecret;
 }
 
 export function normalizeIndianPhone(raw: string): string {
@@ -162,6 +175,7 @@ export function verifySessionToken(req: Request): SessionUser | null {
       exp?: number;
     };
     if (!parsed.sub || !parsed.role || !parsed.exp) return null;
+    if (!VALID_ROLES.has(parsed.role)) return null;
     if (Math.floor(Date.now() / 1000) > parsed.exp) return null;
     return {
       id: parsed.sub,

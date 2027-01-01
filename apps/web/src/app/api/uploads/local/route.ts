@@ -22,9 +22,40 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Image must be under 5 MB" }, { status: 413 });
     }
 
+    const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
+    const mime = (file.type || "").toLowerCase();
+    if (!ALLOWED_MIME.has(mime)) {
+      return NextResponse.json(
+        { error: "Only JPG, PNG, and WebP images are allowed" },
+        { status: 415 },
+      );
+    }
+
     const arrayBuffer = await file.arrayBuffer();
     const bytes = Buffer.from(arrayBuffer);
-    const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+
+    // Verify real image magic bytes (blocks renamed HTML/JS/SVG/EXE payloads)
+    const isJpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    const isPng =
+      bytes.length >= 8 &&
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47;
+    const isWebp =
+      bytes.length >= 12 &&
+      bytes.subarray(0, 4).toString("ascii") === "RIFF" &&
+      bytes.subarray(8, 12).toString("ascii") === "WEBP";
+    if (!isJpeg && !isPng && !isWebp) {
+      return NextResponse.json(
+        { error: "Uploaded file is not a valid JPG, PNG, or WebP image" },
+        { status: 415 },
+      );
+    }
+
+    const ext = isPng ? "png" : isWebp ? "webp" : "jpg";
+    const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+    const safeMime = isPng ? "image/png" : isWebp ? "image/webp" : "image/jpeg";
 
     // Primary: AWS Amplify Gen 3 S3 Integration (passwordless IAM)
     const s3Bucket = process.env.BUCKET_NAME;
@@ -37,7 +68,7 @@ export async function POST(req: Request) {
           Bucket: s3Bucket,
           Key: key,
           Body: bytes,
-          ContentType: file.type || "image/jpeg",
+          ContentType: safeMime,
         }),
       );
       return NextResponse.json({

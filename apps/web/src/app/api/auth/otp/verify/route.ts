@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db, eq, users } from "@stayfinder/db";
-import { UserRoleSchema } from "@stayfinder/validators";
 import { normalizeIndianPhone, signSessionToken, verifyOtpCode } from "@/server/auth-session";
 import { upsertUserByPhone } from "@/server/listings-service";
+
+const PublicRoleSchema = z.enum(["seeker", "owner"]);
 
 const VerifySchema = z.object({
   phone: z.string().regex(/^(\+91|0)?[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
   code: z.string().length(6, "Enter 6-digit OTP"),
-  role: UserRoleSchema.default("seeker"),
+  role: PublicRoleSchema.default("seeker"),
   mode: z.enum(["signin", "signup"]).default("signup"),
   name: z.string().trim().min(2).max(80).optional(),
 });

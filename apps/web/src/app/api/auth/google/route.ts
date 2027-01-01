@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db, eq, users } from "@stayfinder/db";
-import { UserRoleSchema } from "@stayfinder/validators";
 import { signSessionToken } from "@/server/auth-session";
 import { upsertUserByGoogle } from "@/server/listings-service";
+
+const PublicRoleSchema = z.enum(["seeker", "owner"]);
 
 const GoogleVerifySchema = z.object({
   idToken: z.string().min(20).optional(),
   accessToken: z.string().min(10).optional(),
-  role: UserRoleSchema.default("seeker"),
+  role: PublicRoleSchema.default("seeker"),
   mode: z.enum(["signin", "signup"]).default("signup"),
 });
 
